@@ -10,7 +10,7 @@ $idQualifier = (isset($_REQUEST['idq'])?$_REQUEST['idq']:'');
 
 $status = '0';
 
-if($IS_ADMIN || (array_key_exists('ClAdmin', $USER_RIGHTS) && in_array($clid, $USER_RIGHTS['ClAdmin']))){
+if($IS_ADMIN || (array_key_exists('CollAdmin', $USER_RIGHTS) && in_array($collid, $USER_RIGHTS['CollAdmin'])) || (array_key_exists('CollEditor', $USER_RIGHTS) && in_array($collid, $USER_RIGHTS['CollEditor']))){
 	if($collid && $oldSciname && $tid){
 		$cleanerManager = new TaxonomyCleaner();
 		if($cleanerManager->remapOccurrenceTaxon($collid, $oldSciname, $tid, $idQualifier)){
