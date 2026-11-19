@@ -12,34 +12,70 @@ class RpcOccurrenceEditor extends RpcBase{
 	}
 
 	public function deleteIdentifier($identifierID, $occid){
-		$bool = false;
+		$status = false;
+		$this->statusCode = 400;
+		$uid = $GLOBALS['SYMB_UID'];
+		if(!$uid){
+			$this->statusCode = 403;
+			return false;
+		}
 		if(is_numeric($identifierID)){
-			$origOcnStr = '';
-			$sql = 'SELECT CONCAT_WS(": ",identifierName,identifierValue) as identifier FROM omoccuridentifiers WHERE (idomoccuridentifiers = '.$identifierID.') ORDER BY sortBy ';
-			$rs = $this->conn->query($sql);
-			if($r = $rs->fetch_object()){
-				$origOcnStr = $r->identifier;
+			$oldValue = '';
+			$collid = 0;
+			$sql = 'SELECT CONCAT_WS(": ", i.identifierName, i.identifierValue) as identifier, o.collid
+				FROM omoccuridentifiers i INNER JOIN omoccurrences o ON i.occid = o.occid
+				WHERE (i.idomoccuridentifiers = ?) ';
+			if($stmt = $this->conn->prepare($sql)){
+				$stmt->bind_param('i', $identifierID);
+				$stmt->execute();
+				$stmt->bind_result($oldValue, $collid);
+				$stmt->fetch();
+				$stmt->close();
 			}
-			$rs->free();
-			$sql = 'DELETE FROM omoccuridentifiers WHERE idomoccuridentifiers = '.$identifierID;
-			if($this->conn->query($sql)){
-				$bool = true;
-				if($origOcnStr){
-					$sql = 'INSERT INTO omoccuredits(occid, fieldName, fieldValueNew, fieldValueOld, appliedStatus, uid)
-						VALUES('.$occid.',"omoccuridentifiers","","'.$this->cleanInStr($origOcnStr).'",1,'.$GLOBALS['SYMB_UID'].')';
-					$this->conn->query($sql);
+
+			if(!$this->userCanEdit($collid)){
+				$this->statusCode = 403;
+				return false;
+			}
+
+			//Delete identifier
+			$sql = 'DELETE FROM omoccuridentifiers WHERE idomoccuridentifiers = ?';
+			if($stmt = $this->conn->prepare($sql)){
+				$stmt->bind_param('i', $identifierID);
+				$stmt->execute();
+				if($stmt->affected_rows && !$stmt->error){
+					$status = true;
+					$this->statusCode = 204;
 				}
+				else{
+					$this->statusCode = 400;
+					$this->errorMessage = $stmt->error;
+				}
+				$stmt->close();
 			}
-			else $this->errorMessage = 'ERROR deleting occurrence identifier: '.$this->conn->error;
+			if($status && $oldValue){
+				//Record edit within data versioning table
+				$this->insertEdit($occid, "", $oldValue);
+			}
 		}
 		elseif(is_numeric($occid)){
 			if(strpos($identifierID,'ocnid-') === 0){
-				$ocnIndex = substr($identifierID,6);
+				$ocnIndex = substr($identifierID, 6);
 				$origOcnStr = '';
-				$sql = 'SELECT otherCatalogNumbers FROM omoccurrences WHERE occid = '.$occid;
-				$rs = $this->conn->query($sql);
-				if($r = $rs->fetch_object()) $origOcnStr = $r->otherCatalogNumbers;
-				$rs->free();
+				$sql = 'SELECT otherCatalogNumbers, collid FROM omoccurrences WHERE occid = ?';
+				if($stmt = $this->conn->prepare($sql)){
+					$stmt->bind_param('i', $occid);
+					$stmt->execute();
+					$stmt->bind_result($origOcnStr, $collid);
+					$stmt->fetch();
+					$stmt->close();
+				}
+
+				if(!$this->userCanEdit($collid)){
+					$this->statusCode = 403;
+					return false;
+				}
+
 				$ocnStr = trim($origOcnStr,',;| ');
 				$otherCatNumArr = array();
 				if($ocnStr){
@@ -62,18 +98,48 @@ class RpcOccurrenceEditor extends RpcBase{
 				}
 				$newOcnStr = trim($newOcnStr,'; ');
 				if($newOcnStr != $origOcnStr){
-					$sql = 'UPDATE omoccurrences SET otherCatalogNumbers = '.($newOcnStr?'"'.$this->cleanInStr($newOcnStr).'"':'NULL').' WHERE occid = '.$occid;
-					if($this->conn->query($sql)){
-						$bool = true;
-						$sql = 'INSERT INTO omoccuredits(occid, fieldName, fieldValueNew, fieldValueOld, appliedStatus, uid)
-							VALUES('.$occid.',"omoccuridentifiers","'.$this->cleanInStr($newOcnStr).'","'.$this->cleanInStr($origOcnStr).'",1,'.$GLOBALS['SYMB_UID'].')';
-						$this->conn->query($sql);
+					$insertValue = null;
+					if($newOcnStr) $insertValue = $newOcnStr;
+					$sql = 'UPDATE omoccurrences SET otherCatalogNumbers = ? WHERE occid = ?';
+					if($stmt = $this->conn->prepare($sql)){
+						$stmt->bind_param('si', $insertValue, $occid);
+						$stmt->execute();
+						if($stmt->affected_rows && !$stmt->error){
+							$status = true;
+							$this->statusCode = 204;
+						}
+						else{
+							$this->statusCode = 400;
+							$this->errorMessage = $this->conn->error;
+						}
+						$stmt->close();
 					}
-					else echo 'ERROR deleting occurrence identifier: '.$this->conn->error;
+
+					if($status){
+						//Record edit within data versioning table
+						$this->insertEdit($occid, $newOcnStr, $origOcnStr);
+					}
 				}
 			}
 		}
-		return $bool;
+		return $status;
+	}
+
+	private function userCanEdit($collid){
+		if($GLOBALS['IS_ADMIN']) return true;
+		if(!empty($GLOBALS['USER_RIGHTS']['CollAdmin']) && in_array($collid, $GLOBALS['USER_RIGHTS']['CollAdmin'])) return true;
+		if(!empty($GLOBALS['USER_RIGHTS']['CollEditor']) && in_array($collid, $GLOBALS['USER_RIGHTS']['CollEditor'])) return true;
+		return false;
+	}
+
+	private function insertEdit($occid, $newValue, $oldValue){
+		$uid = $GLOBALS['SYMB_UID'];
+		$sql = 'INSERT INTO omoccuredits(occid, fieldName, fieldValueNew, fieldValueOld, appliedStatus, uid) VALUES(?, "omoccuridentifiers", ?, ?, 1, ?)';
+		if($stmt = $this->conn->prepare($sql)){
+			$stmt->bind_param('issi', $occid, $newValue, $oldValue, $uid);
+			$stmt->execute();
+			$stmt->close();
+		}
 	}
 
 	public function getDupesCatalogNumber($catNum, $collid, $skipOccid){
