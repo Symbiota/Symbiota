@@ -21,6 +21,16 @@ INSERT INTO `ctcontrolvocabterm` (`cvID`, `term`)
   SELECT cvID, "Closed" FROM ctcontrolvocab WHERE tableName = "omoccurrences" AND fieldName = "processingStatus";
 
 
+# Fix issue that was creating a duplicate entry for dropdown list of relationship types (default list)
+UPDATE ctcontrolvocabterm
+SET inverserelationship = "analyticalStandardOf"
+WHERE inverserelationship = "analyticalStandardof";
+
+UPDATE omoccurassociations
+SET relationship = "analyticalStandardOf"
+WHERE relationship = "analyticalStandardof";
+
+
 #Clear year, month, and day fields when eventDate and eventDate2 values conflict
 UPDATE omoccurrences
 SET `year` = NULL, `month` = NULL, `day` = NULL
@@ -91,6 +101,7 @@ UPDATE geographicthesaurus
 SET geoterm = replace(geoterm, "  ", " ") 
 WHERE geoterm LIKE "%  %";
 
+
 #Add indexed table for polygon search
 CREATE TABLE `geographicpolygonindex` (
   `geoThesID` int(11) NOT NULL,
@@ -109,10 +120,10 @@ ALTER TABLE `geographicpolygon`
   ADD COLUMN `indexRecordCount` int unsigned DEFAULT NULL AFTER `indexedAt`,
   ADD COLUMN `indexError` varchar(255) DEFAULT NULL AFTER `indexRecordCount`;
 
+
 DROP TRIGGER IF EXISTS `geopolygonindex_point_insert`;
 DROP TRIGGER IF EXISTS `geopolygonindex_point_update`;
 DROP TRIGGER IF EXISTS `geopolygonindex_point_delete`;
-DROP TRIGGER IF EXISTS `omoccurrences_update`;
 
 DELIMITER //
 
@@ -185,12 +196,3 @@ END$$
 
 DELIMITER ;
 
-
-# Fix issue that was creating a duplicate entry for dropdown list of relationship types (default list)
-UPDATE ctcontrolvocabterm
-SET inverserelationship = "analyticalStandardOf"
-WHERE inverserelationship = "analyticalStandardof";
-
-UPDATE omoccurassociations
-SET relationship = "analyticalStandardOf"
-WHERE relationship = "analyticalStandardof";
