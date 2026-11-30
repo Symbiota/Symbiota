@@ -17,7 +17,7 @@ class TaxonomyHarvester extends Manager{
 	private $taxaFieldArr = array();
 	private $langArr = false;
 	private $transactionCount = 0;
-	private $colDatasetKey = 314231;		//https://www.checklistbank.org/dataset/314231/metadata
+	private $colDatasetKey = 317037;		//https://www.checklistbank.org/dataset/317037/metadata
 
 	function __construct() {
 		parent::__construct(null,'write');
