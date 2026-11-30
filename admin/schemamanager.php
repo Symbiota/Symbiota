@@ -56,8 +56,8 @@ $database = MySQLiConnectionFactory::$SERVERS[0]['database'];
 $port = MySQLiConnectionFactory::$SERVERS[0]['port'];
 
 //Following statements need to be updated for each new release
-$releaseVersion = '3.4';
-$schemaPatchArr = array('1.1', '1.2', '3.0', '3.1', '3.2', '3.3', $releaseVersion);
+$releaseVersion = '3.5';
+$schemaPatchArr = array('1.1', '1.2', '3.0', '3.1', '3.2', '3.3', '3.4', $releaseVersion);
 
 $schemaManager = new SchemaManager($isCli);
 $verHistory = $schemaManager->getVersionHistory();
@@ -182,15 +182,13 @@ else {
 								We recommend creating a backup of the database before applying any database patches.
 							</div>
 							<?php
-							if($curentVersion != '3.2'){
-								if(!is_writable($SERVER_ROOT . '/content/logs/install/')){
-									?>
-									<div class="info-div">
-										<span style="color: orange">WARNING</span>: The log directory (e.g. /content/logs/install/) is not writable by web user.
-										We strongly recommend that you adjust directory permissions as defined within the installation before running installation/update scripts.
-									</div>
-									<?php
-								}
+							if(!is_writable($SERVER_ROOT . '/content/logs/install/')){
+								?>
+								<div class="info-div">
+									<span style="color: orange">WARNING</span>: The log directory (e.g. /content/logs/install/) is not writable by web user.
+									We strongly recommend that you adjust directory permissions as defined within the installation before running installation/update scripts.
+								</div>
+								<?php
 							}
 							?>
 							<form name="databaseMaintenanceForm" action="schemamanager.php" method="post">
