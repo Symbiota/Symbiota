@@ -1,7 +1,8 @@
 <?php
 include_once($SERVER_ROOT . '/classes/Manager.php');
-include_once($SERVER_ROOT . '/classes/utilities/QueryUtil.php');
 include_once($SERVER_ROOT . '/classes/Database.php');
+include_once($SERVER_ROOT . '/classes/GeographicPolygonIndex.php');
+include_once($SERVER_ROOT . '/classes/utilities/QueryUtil.php');
 
 class GeographicThesaurus extends Manager {
 	const US_STATE_LIST = array('AK' => 'Alaska', 'AL' => 'Alabama', 'AZ' => 'Arizona', 'AR' => 'Arkansas', 'CA' => 'California',
@@ -39,7 +40,7 @@ class GeographicThesaurus extends Manager {
 	public function getGeograpicList($conditionTerm = null) {
 		$retArr = array();
 		$sql = 'SELECT t.geoThesID, t.geoTerm, t.abbreviation, t.iso2, t.iso3, t.numCode, t.category, t.geoLevel, t.termStatus, t.acceptedID, a.geoterm as acceptedTerm
-		FROM geographicthesaurus t LEFT JOIN geographicthesaurus a ON t.acceptedID = a.geoThesID ';
+			FROM geographicthesaurus t LEFT JOIN geographicthesaurus a ON t.acceptedID = a.geoThesID ';
 		if ($conditionTerm && is_numeric($conditionTerm)) $sql .= 'WHERE (t.parentID = ' . $conditionTerm . ') ';
 		else $sql .= 'WHERE (t.parentID IS NULL) ';
 		$sql .= 'ORDER BY t.geoTerm';
@@ -81,7 +82,8 @@ class GeographicThesaurus extends Manager {
 		}
 
 		$countryStr = '';
-		$rs = QueryUtil::executeQuery($conn, 'SELECT c.geoTerm AS countryName FROM geographicthesaurus s INNER JOIN geographicthesaurus c ON s.parentID = c.geoThesID WHERE s.geoTerm = ?', [ $state ]);
+		$sql = 'SELECT c.geoTerm AS countryName FROM geographicthesaurus s INNER JOIN geographicthesaurus c ON s.parentID = c.geoThesID WHERE s.geoTerm = ?';
+		$rs = QueryUtil::executeQuery($conn, $sql, [ $state ]);
 
 		if($r = $rs->fetch_object()) {
 			$countryStr = $r->countryName;
@@ -218,6 +220,8 @@ class GeographicThesaurus extends Manager {
 			$this->deletePolygon($postArr['geoThesID']);
 		}
 
+		$this->updatePolygonIndexState($postArr);
+
 		return true;
 	}
 
@@ -259,6 +263,18 @@ class GeographicThesaurus extends Manager {
 		} catch (\Throwable $e) {
 			$this->errorMessage = 'ERROR deletePolygon on ' . $geoThesID . ':' . $e->getMessage();
 			return false;
+		}
+	}
+
+	private function updatePolygonIndexState($postArr) {
+		if(empty($postArr['geoThesID'])) return;
+
+		$polygonIndex = new GeographicPolygonIndex($this->conn);
+		if(empty($postArr['polygon']) || empty($postArr['isSearchable'])) {
+			$polygonIndex->deletePolygonIndex($postArr['geoThesID']);
+		}
+		else {
+			$polygonIndex->markPolygonPending($postArr['geoThesID']);
 		}
 	}
 
