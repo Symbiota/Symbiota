@@ -95,6 +95,7 @@ WHERE geoterm LIKE "%  %";
 CREATE TABLE `geographicpolygonindex` (
   `geoThesID` int(11) NOT NULL,
   `occid` int(10) unsigned NOT NULL,
+  `indexedAt` timestamp NOT NULL,
   `initialTimestamp` timestamp NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`geoThesID`, `occid`),
   KEY `IX_geopolygonindex_occid` (`occid`),
@@ -117,8 +118,8 @@ DELIMITER //
 
 CREATE TRIGGER `geopolygonindex_point_insert` AFTER INSERT ON `omoccurpoints`
 FOR EACH ROW BEGIN
-  INSERT IGNORE INTO geographicpolygonindex(geoThesID, occid)
-  SELECT gp.geoThesID, NEW.occid
+  INSERT IGNORE INTO geographicpolygonindex(geoThesID, occid, indexedAt)
+  SELECT gp.geoThesID, NEW.occid, NOW()
   FROM geographicpolygon gp INNER JOIN geographicthesaurus gth ON gp.geoThesID = gth.geoThesID
   WHERE gth.isSearchable = 1 AND gth.geoLevel = 110 AND gp.polygonIndexStatus = 'ready'
   AND MBRContains(gp.footprintPolygon, NEW.lngLatPoint)
@@ -129,8 +130,8 @@ CREATE TRIGGER `geopolygonindex_point_update` AFTER UPDATE ON `omoccurpoints`
 FOR EACH ROW BEGIN
   DELETE FROM geographicpolygonindex WHERE occid = OLD.occid;
 
-  INSERT IGNORE INTO geographicpolygonindex(geoThesID, occid)
-  SELECT gp.geoThesID, NEW.occid
+  INSERT IGNORE INTO geographicpolygonindex(geoThesID, occid, indexedAt)
+  SELECT gp.geoThesID, NEW.occid, NOW()
   FROM geographicpolygon gp INNER JOIN geographicthesaurus gth ON gp.geoThesID = gth.geoThesID
   WHERE gth.isSearchable = 1 AND gth.geoLevel = 110 AND gp.polygonIndexStatus = 'ready'
   AND MBRContains(gp.footprintPolygon, NEW.lngLatPoint)

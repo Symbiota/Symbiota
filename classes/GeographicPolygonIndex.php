@@ -96,10 +96,10 @@ class GeographicPolygonIndex extends Manager{
 		if($batchSize < 1) $batchSize = 10000;
 		$rebuiltCnt = 0;
 
-		$sql = 'SELECT gp.geoThesID
-			FROM geographicpolygon gp INNER JOIN geographicthesaurus gth ON gp.geoThesID = gth.geoThesID
-			WHERE gth.isSearchable = 1 AND gp.indexStatus IN("pending","failed")
-			ORDER BY gp.initialTimestamp
+		$sql = 'SELECT p.geoThesID
+			FROM geographicpolygon p INNER JOIN geographicthesaurus g ON p.geoThesID = g.geoThesID
+			WHERE g.isSearchable = 1 AND p.indexStatus IN("pending","failed")
+			ORDER BY p.initialTimestamp
 			LIMIT ' . $limit;
 
 		try {
@@ -131,7 +131,7 @@ class GeographicPolygonIndex extends Manager{
 
 	private function deleteStalePolygons(int $geoThesID, string $timeStamp, int $batchSize = 10000): void{
 		do {
-			$sql = 'DELETE FROM geographicpolygonindex WHERE geoThesID = ? AND initialTimestamp <> ? LIMIT ' . $batchSize;
+			$sql = 'DELETE FROM geographicpolygonindex WHERE geoThesID = ? AND indexedAt <> ? LIMIT ' . $batchSize;
 			QueryUtil::executeQuery($this->conn, $sql, [$geoThesID, $timeStamp]);
 			$deletedCnt = max(0, (int)$this->conn->affected_rows);
 		} while($deletedCnt === $batchSize);
@@ -160,14 +160,14 @@ class GeographicPolygonIndex extends Manager{
 	}
 
 	private function insertPolygonIndexBatch(int $geoThesID, int $startOccid, int $endOccid, string $timeStamp): int{
-		$sql = 'INSERT INTO geographicpolygonindex(geoThesID, occid, initialTimestamp)
+		$sql = 'INSERT INTO geographicpolygonindex(geoThesID, occid, indexedAt)
 			SELECT gp.geoThesID, p.occid, ?
 			FROM geographicpolygon gp INNER JOIN geographicthesaurus gth ON gp.geoThesID = gth.geoThesID
 			INNER JOIN omoccurpoints p ON p.occid BETWEEN ? AND ?
 			WHERE gp.geoThesID = ? AND gth.isSearchable = 1
 			AND MBRContains(gp.footprintPolygon, p.lngLatPoint)
 			AND ST_Contains(gp.footprintPolygon, p.lngLatPoint)
-			ON DUPLICATE KEY UPDATE initialTimestamp = VALUES(initialTimestamp)';
+			ON DUPLICATE KEY UPDATE indexedAt = VALUES(indexedAt)';
 		QueryUtil::executeQuery($this->conn, $sql, [$timeStamp, $startOccid, $endOccid, $geoThesID]);
 		return max(0, (int)$this->conn->affected_rows);
 	}

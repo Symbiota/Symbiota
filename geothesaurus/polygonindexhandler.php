@@ -1,7 +1,10 @@
 <?php
 /*
  * For Future page:
- * php geothesaurus/polygonindexhandler.php <TARGET_ID> <PENDING_LIMIT> <BATCH_SIZE>
+ * php geothesaurus/polygonindexhandler.php <TARGET_ID> <BATCH_SIZE> <PENDING_LIMIT>
+ * IN:  <TARGET_ID> - List of GeoThesIDs delimited by comma, or "pending" to index all pending geo units
+ * 		<BATCH_SIZE> - (default: 50000) Number of points processed per batch
+ * 		<PENDING_LIMIT> - (default: 10) Limit of number of pending polygons to process
  * php geothesaurus/polygonindexhandler.php pending <BATCH_SIZE>
  * Batch run all pending/failed: php geothesaurus/polygonindexhandler.php pending 10 10000
  * Targeting specific polygons: php geothesaurus/polygonindexhandler.php 123,456 10000
@@ -32,18 +35,14 @@ include_once($SERVER_ROOT . '/classes/utilities/Sanitize.php');
 $startTime = microtime(true);
 
 $mode = $argv[1] ?? 'pending';
-$pendingLimit = Sanitize::int($argv[2] ?? 10);
-$pendingLimit = (is_numeric($pendingLimit) && $pendingLimit > 0 ? (int)$pendingLimit : 10);
-$batchSize = Sanitize::int($argv[3] ?? 50000);
+$batchSize = Sanitize::int($argv[2] ?? 50000);
 $batchSize = (is_numeric($batchSize) && $batchSize > 0 ? (int)$batchSize : 50000);
-if($mode !== 'pending' && isset($argv[2])){
-	$batchSize = Sanitize::int($argv[2]);
-	$batchSize = (is_numeric($batchSize) && $batchSize > 0 ? (int)$batchSize : 50000);
-}
 
 $indexManager = new GeographicPolygonIndex(MySQLiConnectionFactory::getCon('write'));
 
 if($mode === 'pending'){
+	$pendingLimit = Sanitize::int($argv[3] ?? 10);
+	$pendingLimit = (is_numeric($pendingLimit) && $pendingLimit > 0 ? (int)$pendingLimit : 10);
 	$count = $indexManager->rebuildPendingPolygons($pendingLimit, $batchSize);
 	echo 'Rebuilt '.$count.' pending polygon indexes'."\n";
 }
