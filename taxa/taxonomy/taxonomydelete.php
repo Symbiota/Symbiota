@@ -47,7 +47,7 @@ $genusStr = $taxonEditorObj->cleanOutStr($genusStr);
 		});
 	}
 </script>
-<div style="min-height:400px; height:auto !important; height:400px; ">
+<div style="min-height:500px; height:auto !important; height:400px; ">
 	<div style="margin:15px 0px">
 		<?php echo $LANG['TAXON_MUST_BE_EVALUATED']; ?>
 
