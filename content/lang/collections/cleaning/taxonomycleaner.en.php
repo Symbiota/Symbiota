@@ -5,7 +5,6 @@ Language: English
 ------------------
 */
 $LANG['TAX_CLEANING_TOOL'] = 'Taxonomy Cleaning Tool';
-
 $LANG['OCC_TAX_CLEAN'] = 'Occurrence Taxon Cleaner';
 $LANG['SCINAME_NOT_FOUND'] = 'Scientific name not found in Thesaurus.';
 $LANG['REMAP_SUCCESS'] = 'Taxon remapped successfully!';
@@ -19,7 +18,7 @@ $LANG['DATA_CLEAN_MEN'] = 'Data Cleaning Menu';
 $LANG['SPEC_MAN'] = 'Specimen Management';
 $LANG['TAX_NAME_CLEAN'] = 'Taxonomic Name Cleaner';
 $LANG['MULT_CLEAN_TOOL'] = 'Multiple Collection Cleaning Tool';
-$LANG['COLS'] = 'collections';
+$LANG['DISPLAY_COLLECTIONS'] = 'show collections';
 $LANG['MULT_COL_SEL'] = 'Multiple Collection Selector';
 $LANG['SEL_UNSEL_ALL'] = 'Select / Unselect All';
 $LANG['EVAL_COLS'] = 'Evaluate Collections';
@@ -42,9 +41,5 @@ $LANG['ANALYZE_NAMES'] = 'Analyze Taxonomic Names';
 $LANG['WILL_IMPROVE_LINKAGES'] = 'The following tool will run a set of algorithms that will run names through several filters to improve linkages to taxonomic thesaurus';
 $LANG['DEEP_INDEX'] = 'Deep Index Specimen Taxa';
 $LANG['NO_PERM'] = 'ERROR: you do not have permission to edit this collection';
-$LANG['BATCH_TAXON_CLEAN'] = 'Batch Taxonomic Cleaning Tool';
-$LANG['COL_SELECTOR'] = 'Collection Selector';
-$LANG['ERROR_COLID_NUL'] = 'ERROR: Collection identifier is null';
-$LANG['ADD_BUTTON'] = 'Add Button';
 
 ?>

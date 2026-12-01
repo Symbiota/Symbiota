@@ -181,7 +181,7 @@ foreach($collArr as $id => $collectionArr){
 						<?php
 						if(isset($USER_RIGHTS['CollAdmin']) && count(array_diff($USER_RIGHTS['CollAdmin'],array_keys($genAdminArr))) > 1){
 							?>
-							<li><a href="../collections/cleaning/taxonomycleaner.php"><?= $LANG['CROSS_COL_TAXON'] ?></a></li>
+							<li><a href="../collections/cleaning/taxonomycleaner.php?batchmode=1"><?= $LANG['CROSS_COL_TAXON'] ?></a></li>
 							<?php
 						}
 					}
