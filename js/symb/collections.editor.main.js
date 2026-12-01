@@ -129,6 +129,7 @@ $(document).ready(function () {
         $.ajax({
           url: "rpc/getlocality.php",
           data: {
+            collid: document.fullform.collid.value,
             recordedby: $("input[name=recordedby]").val(),
             eventdate: $("input[name=eventdate]").val(),
             locality: request.term,
@@ -162,7 +163,10 @@ $(document).ready(function () {
     source: function (request, response) {
       $.ajax({
         url: "rpc/getlocality.php",
-        data: { locationid: request.term },
+        data: {
+          collid: document.fullform.collid.value, 
+          locationid: request.term,
+        },
         success: function (data) {
           response(data);
         },
