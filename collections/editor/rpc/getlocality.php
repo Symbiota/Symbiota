@@ -11,7 +11,7 @@ $locationID = (isset($_REQUEST['locationid'])?$_REQUEST['locationid']:'');
 
 $collID = filter_var($collID, FILTER_VALIDATE_INT);
 
-if(!collID){
+if(!$SYMB_UID || !$collID){
 	echo 'null';
 	exit;
 }
