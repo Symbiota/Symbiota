@@ -49,7 +49,7 @@ $searchVar = $collManager->getQueryTermStr();
 </head>
 <body>
 <div id="service-container" data-search-var="<?= $searchVar; ?>"></div>
-<div id="all_collections_parent_container" data-config='<?= json_encode(['CURRENT_URL' => Sanitize::outString($_SERVER['REQUEST_URI'])]) ?>'></div>
+<div id="all_collections_parent_container" data-config='<?= json_encode(['CURRENT_URL' => $CLIENT_ROOT . '/collections/harvestparams.php']) ?>'></div>
 <?php
 	$displayLeftMenu = (isset($collections_harvestparamsMenu)?$collections_harvestparamsMenu:false);
 	include($SERVER_ROOT.'/includes/header.php');
@@ -73,7 +73,7 @@ $searchVar = $collManager->getQueryTermStr();
 	?>
 	<div role="main" id="innertext">
 		<h1 class="page-heading bottom-breathing-room-rel top-breathing-room-rel"><?php echo $LANG['SEARCH']; ?></h1>
-		<form name="harvestparams" id="harvestparams" action="list.php" method="post" onsubmit="return checkHarvestParamsForm(this, '<?php echo $_SERVER['REQUEST_URI']; ?>');">
+		<form name="harvestparams" id="harvestparams" action="list.php" method="post" onsubmit="return checkHarvestParamsForm(this, '<?= $CLIENT_ROOT ?>');">
 			<hr/>
 			<div>
 				<div style="float:left">

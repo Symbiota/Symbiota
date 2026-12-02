@@ -6,7 +6,7 @@ include_once($SERVER_ROOT . '/classes/CollectionFormManager.php');
 
 Language::load([
 	'collections/sharedterms',
-	'collections/index', 
+	'collections/index',
 	'collections/search/index',
 ]);
 
@@ -15,7 +15,7 @@ header("Content-Type: text/html; charset=".$CHARSET);
 
 $collManager = new OccurrenceManager();
 $collManager->reset();
-$currentPage = $_SERVER['REQUEST_URI'];
+$currentPage = $CLIENT_ROOT . '/collections/index.php';
 
 $otherCatArr = $collManager->getOccurVoucherProjects();
 
@@ -128,7 +128,7 @@ $requestSuppliedCatChk = (array_key_exists('catChk', $_REQUEST) && $collectionFo
 			event.preventDefault();
 			simpleSearch();
 		});
-		
+
 	});
 </script>
 </html>
