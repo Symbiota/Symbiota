@@ -183,7 +183,7 @@ class TaxonomyHarvester extends Manager{
 						if($this->kingdomName && $taxonKingdom && $this->kingdomName != $taxonKingdom){
 							//Skip if kingdom doesn't match target kingdom
 							unset($rankingArr[$k]);
-							$msg = 'match skipped due to not matching targeted kingdom: '.$this->kingdomName.' (!= '.$taxonKingdom.')';
+							$msg = 'skipped due to match taxon in different kingdom (' . $taxonKingdom . ')';
 							if($outputStatus) $this->logOrEcho($msg, 2);
 							continue;
 						}
@@ -1217,6 +1217,7 @@ class TaxonomyHarvester extends Manager{
 		if((!isset($taxonArr['sciname']) || !$taxonArr['sciname']) && isset($taxonArr['scientificName']) && $taxonArr['scientificName']){
 			$this->buildTaxonArr($taxonArr);
 		}
+		if(!$this->validateTaxonArr($taxonArr)) return false;
 		if(mb_strpos($taxonArr['sciname'], '×') !== false || mb_strpos($taxonArr['sciname'], '†') !== false){
 			if(mb_strpos($taxonArr['sciname'], '× ') !== false) $taxonArr['sciname'] = str_replace('× ', '×', $taxonArr['sciname']);
 			if(mb_strpos($taxonArr['sciname'], '† ') !== false) $taxonArr['sciname'] = str_replace('† ', '†', $taxonArr['sciname']);
@@ -1249,27 +1250,12 @@ class TaxonomyHarvester extends Manager{
 			$rs->free();
 		}
 		if($loadTaxon){
-			//Get parent identifier
-			$parentTid = 0;
-			if(isset($taxonArr['parent']['tid'])){
-				if($taxonArr['parent']['tid'] == 'self') $parentTid = $newTid;
-				elseif(is_numeric($taxonArr['parent']['tid'])) $parentTid = $taxonArr['parent']['tid'];
-			}
-			if(!$parentTid && isset($taxonArr['parent']['sciname'])){
-				$parentTid = $this->getTid($taxonArr['parent']);
-				if(!$parentTid){
-					//$parentTid = $this->processSciname($taxonArr['parent']['sciname']);
-				}
-			}
-			if(!$parentTid){
-				$this->logOrEcho('ERROR loading '.$taxonArr['sciname'].': unable to get parentTid',1);
-				return false;
-			}
 			//Add taxon record, if necessary
 			if(!$newTid){
 				if(isset($taxonArr['source']) && strlen($taxonArr['source']) > $this->taxaFieldArr['source']['size']){
 					$taxonArr['source'] = substr($taxonArr['source'],0,$this->taxaFieldArr['source']['size']);
 				}
+				/*
 				if(empty($taxonArr['rankid'])){
 					//Taxon is a non-standard rank, thus assign parent rank +1
 					//If parent rank is non-standard and approaching the next standard unit rank, then keep at same rank as parent
@@ -1279,7 +1265,7 @@ class TaxonomyHarvester extends Manager{
 
 					}
 				}
-				if(!$this->validateTaxonArr($taxonArr)) return false;
+				*/
 				$sqlInsert = 'INSERT INTO taxa(sciname, unitind1, unitname1, unitind2, unitname2, unitind3, unitname3, author, rankid, source, modifiedUid) '.
 					'VALUES("'.$this->cleanInStr($taxonArr['sciname']).'",'.
 					(isset($taxonArr['unitind1']) && $taxonArr['unitind1']?'"'.$this->cleanInStr($taxonArr['unitind1']).'"':'NULL').',"'.
@@ -1301,6 +1287,22 @@ class TaxonomyHarvester extends Manager{
 				}
 			}
 			if($newTid){
+				//Get parent identifier
+				$parentTid = 0;
+				if(isset($taxonArr['parent']['tid'])){
+					if($taxonArr['parent']['tid'] == 'self') $parentTid = $newTid;
+					elseif(is_numeric($taxonArr['parent']['tid'])) $parentTid = $taxonArr['parent']['tid'];
+				}
+				if(!$parentTid && isset($taxonArr['parent']['sciname'])){
+					$parentTid = $this->getTid($taxonArr['parent']);
+					if(!$parentTid){
+						//$parentTid = $this->processSciname($taxonArr['parent']['sciname']);
+					}
+				}
+				if(!$parentTid){
+					$this->logOrEcho('ERROR loading '.$taxonArr['sciname'].': unable to get parentTid',1);
+					return false;
+				}
 				//Establish acceptance
 				if(!$tidAccepted) $tidAccepted = $newTid;
 				$sqlInsert2 = 'INSERT INTO taxstatus(tid, tidAccepted, taxAuthId, parentTid, family, UnacceptabilityReason, modifiedUid)

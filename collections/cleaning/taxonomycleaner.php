@@ -13,7 +13,7 @@ $collid = array_key_exists('collid', $_REQUEST) ? $_REQUEST['collid'] : 0;
 $autoClean = empty($_POST['autoclean']) ? 0 : 1;
 $targetKingdom = array_key_exists('targetkingdom', $_POST) ? $_POST['targetkingdom'] : 0;
 $taxResource = array_key_exists('taxresource', $_POST) ? $_POST['taxresource'] : array();
-$startIndex = array_key_exists('startindex', $_POST) ? Sanitize::int($_POST['startindex']) : '';
+$startIndex = array_key_exists('startindex', $_POST) ? $_POST['startindex'] : '';
 $limit = array_key_exists('limit',$_POST) ? Sanitize::int($_POST['limit']) : 20;
 $batchMode = empty($_REQUEST['batchmode']) ? 0 : 1;
 $action = array_key_exists('submitaction', $_POST) ? $_POST['submitaction'] : '';
@@ -295,7 +295,7 @@ if($IS_ADMIN || $activeCollArr) $isEditor = true;
 										</div>
 										<div style="margin-bottom:5px;">
 											<label for="startindex"> <?php echo $LANG['START_INDEX']; ?>: </label>
-											<input id="startindex" name="startindex" type="text" value="<?php echo $startIndex; ?>" title="Enter a taxon name or letter of the alphabet to indicate where the processing should start" />
+											<input id="startindex" name="startindex" type="text" value="<?= Sanitize::outString($startIndex) ?>" title="Enter a taxon name or letter of the alphabet to indicate where the processing should start" />
 										</div>
 										<fieldset class="bottom-breathing-room">
 											<legend><?php echo $LANG['CLEAN_MAP_FUNCTION']; ?></legend>
