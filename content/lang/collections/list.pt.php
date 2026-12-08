@@ -66,7 +66,7 @@ $LANG['MAP_HEADER'] = 'Mapa';
 $LANG['MAP_DISPLAY'] = 'Exibir coordenadas no mapa';
 $LANG['MAP_DESCRIPTION'] = 'O recurso de mapas fornece aos usuários um mapa interativo que pode ser panorâmico (arrastando o mouse) e zoom (usando a roda do mouse).
 	Os pontos de coleta são exibidos como marcadores coloridos que, quando clicados, exibem as informações completas daquela coleta. Quando múltiplas espécies são consultadas
-	(separadas por ponto e vírgula), marcadores coloridos diferentes indicam cada espécie individual.';
+	(separados por vírgulas ou pontos e vírgulas), marcadores coloridos diferentes indicam cada espécie individual.';
 $LANG['KML_HEADER'] = 'KML';
 $LANG['KML_DESCRIPTION'] = 'Isso cria um arquivo KML para uso no Google Earth ou qualquer outro aplicativo que use arquivos KML.';
 $LANG['KML_EXTRA'] = 'Adicionar Campos Extras';
