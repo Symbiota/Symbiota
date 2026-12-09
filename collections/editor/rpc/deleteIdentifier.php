@@ -1,14 +1,24 @@
 <?php
 include_once('../../../config/symbini.php');
-include_once($SERVER_ROOT.'/classes/RpcOccurrenceEditor.php');
+include_once($SERVER_ROOT . '/classes/RpcOccurrenceEditor.php');
+include_once($SERVER_ROOT . '/classes/utilities/Sanitize.php');
 
-$identifierID = $_REQUEST['identifierID'];
-$occid = $_REQUEST['occid'];
+header('Content-Type: json/application');
 
-$retStr = 0;
+$identifierID = Sanitize::int($_POST['identifierID']);
+$occid = Sanitize::int($_POST['occid']);
+
+$retArr = array('statusCode' => 400);
 if($identifierID && is_numeric($occid)){
 	$editorManager = new RpcOccurrenceEditor('write');
-	if($editorManager->deleteIdentifier($identifierID, $occid)) $retStr = 1;
+	if($editorManager->deleteIdentifier($identifierID, $occid)){
+		$retArr['statusCode'] = 204;
+	}
+	else{
+		$statusCode = $editorManager->getStatusCode();
+		$retArr['statusCode'] = $statusCode;
+		$retArr['error'] = $editorManager->getErrorMessage();
+	}
 }
-echo $retStr;
+echo json_encode($retArr);
 ?>

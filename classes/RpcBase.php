@@ -3,6 +3,7 @@ include_once($SERVER_ROOT.'/classes/Manager.php');
 
 class RpcBase extends Manager{
 
+	protected $statusCode;
 
 	function __construct($conType='readonly'){
 		parent::__construct(null,$conType);
@@ -21,6 +22,11 @@ class RpcBase extends Manager{
 
 		//TODO: Maybe add increased security with a session token included
 		return true;
+	}
+
+	//Setters and getters
+	public function getStatusCode(){
+		return $this->statusCode;
 	}
 }
 ?>
