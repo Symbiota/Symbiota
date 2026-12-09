@@ -110,7 +110,8 @@ class OLE
     {
         $fh = @fopen($filename, 'rb');
         if ($fh === false) {
-            throw new ReaderException("Can't open file $filename");
+        	//throw new ReaderException("Can't open file $filename");
+        	throw new ReaderException("Can't open file ");
         }
         $this->_file_handle = $fh;
 
@@ -231,7 +232,8 @@ class OLE
 
         $resource = fopen($path, 'rb');
         if ($resource === false) {
-            throw new Exception("Unable to open stream $path");
+        	//throw new Exception("Unable to open stream $path");
+        	throw new Exception("Unable to open stream");
         }
 
         return $resource;

@@ -14,12 +14,12 @@ function cleanNumericInput(formElem) {
   }
 }
 
-function checkHarvestParamsForm(frm, currentPage){
+function checkHarvestParamsForm(frm, clientRoot){
 	const newInputElement = document.createElement("input");
 	newInputElement.type = "hidden";
 	newInputElement.id = "db";
 	newInputElement.name = "db";
-	const previousPageKey = 'querystr' + currentPage?.replace('collections/harvestparams.php','collections/index.php') + '/db';
+	const previousPageKey = 'querystr' + clientRoot + '/collections/index.php/db';
 	const previousPageDbVals = sessionStorage.getItem(previousPageKey);
 	if(previousPageDbVals){
 		newInputElement.value = previousPageDbVals;

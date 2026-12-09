@@ -17,7 +17,9 @@ class TaxonomyHarvester extends Manager{
 	private $taxaFieldArr = array();
 	private $langArr = false;
 	private $transactionCount = 0;
-	private $colDatasetKey = 314231;		//https://www.checklistbank.org/dataset/314231/metadata
+	private $checklistBankKey = 317037;		//COL26.11 XR - https://www.checklistbank.org/dataset/317037/metadata
+	//private $checklistBankKey = 2169;		//NCBI Taxonomy
+	//private $checklistBankKey = 2232;		//The World Checklist of Vascular Plants (WCVP) v16.0
 
 	function __construct() {
 		parent::__construct(null,'write');
@@ -87,7 +89,6 @@ class TaxonomyHarvester extends Manager{
 		$newTid = 0;
 		if($resourceKey== 'col'){
 			$this->logOrEcho('Checking <b>Catalog of Life</b>...',1);
-			//$this->colDatasetKey = 314231;
 			$newTid= $this->addChecklistBankTaxon($taxonArr);
 		}
 		elseif($resourceKey== 'worms'){
@@ -147,7 +148,7 @@ class TaxonomyHarvester extends Manager{
 		}
 		$sciName = $taxonArr['sciname'];
 		if($sciName){
-			$url = 'https://api.checklistbank.org/dataset/' . $this->colDatasetKey . '/nameusage/search?content=SCIENTIFIC_NAME&sortBy=RELEVANCE&type=EXACT&q='.str_replace(' ','%20',$sciName).'&offset=0&limit=30';
+			$url = 'https://api.checklistbank.org/dataset/' . $this->checklistBankKey . '/nameusage/search?content=SCIENTIFIC_NAME&sortBy=RELEVANCE&type=EXACT&q='.str_replace(' ','%20',$sciName).'&offset=0&limit=30';
 			//echo $url.'<br/>';
 			$retArr = $this->getContentString($url);
 			if(isset($retArr['str']) && $retArr['str']){
@@ -182,7 +183,7 @@ class TaxonomyHarvester extends Manager{
 						if($this->kingdomName && $taxonKingdom && $this->kingdomName != $taxonKingdom){
 							//Skip if kingdom doesn't match target kingdom
 							unset($rankingArr[$k]);
-							$msg = 'match skipped due to not matching targeted kingdom: '.$this->kingdomName.' (!= '.$taxonKingdom.')';
+							$msg = 'skipped due to match taxon in different kingdom (' . $taxonKingdom . ')';
 							if($outputStatus) $this->logOrEcho($msg, 2);
 							continue;
 						}
@@ -253,7 +254,7 @@ class TaxonomyHarvester extends Manager{
 	private function addChecklistBankTaxonById($cbNameUsageArr){
 		$tid = 0;
 		if(isset($cbNameUsageArr['id'])){
-			$url = 'https://api.checklistbank.org/dataset/' . $this->colDatasetKey . '/nameusage/' . $cbNameUsageArr['id'];
+			$url = 'https://api.checklistbank.org/dataset/' . $this->checklistBankKey . '/nameusage/' . $cbNameUsageArr['id'];
 			//echo $url.'<br>';
 			$retArr = $this->getContentString($url);
 			if($retArr['code'] && $retArr['code'] == 404){
@@ -467,7 +468,7 @@ class TaxonomyHarvester extends Manager{
 	}
 
 	private function harvestChecklistBankClassification($taxonUsageID){
-		$url = 'https://api.checklistbank.org/dataset/' . $this->colDatasetKey . '/taxon/'.$taxonUsageID.'/classification';
+		$url = 'https://api.checklistbank.org/dataset/' . $this->checklistBankKey . '/taxon/'.$taxonUsageID.'/classification';
 		$retArr = $this->getContentString($url);
 		$content = $retArr['str'];
 		$resultArr = json_decode($content,true);
@@ -504,7 +505,7 @@ class TaxonomyHarvester extends Manager{
 			return false;
 		}
 		$datasetKey = 3;
-		$url = 'https://api.checklistbank.org/dataset/' . $this->colDatasetKey . '/nameusage/search?content=SCIENTIFIC_NAME&q=' . urlencode($nodeSciname) . '&offset=0&limit=100';
+		$url = 'https://api.checklistbank.org/dataset/' . $this->checklistBankKey . '/nameusage/search?content=SCIENTIFIC_NAME&q=' . urlencode($nodeSciname) . '&offset=0&limit=100';
 		//echo '<div>API link: <a href="'.$url.'" target="_blank">'.$url.'</a></div>';
 		$contentArr = $this->getContentString($url);
 		$content = $contentArr['str'];
@@ -529,7 +530,7 @@ class TaxonomyHarvester extends Manager{
 				if($classArr) $cbNameUsage['formattedClassification'] = $classArr;
 				$taxonKingdom = $this->getChecklistBankParent($cbNameUsage, 'Kingdom');
 				if($this->kingdomName && $this->kingdomName != $taxonKingdom){
-					$retArr[$nameUsageID]['error'] = '<a href="https://api.checklistbank.org/dataset/' . $this->colDatasetKey . '/nameusage/' . $nameUsageID . '" target="_blank">' . $name . '</a> skipped, wrong kingdom: ' . $this->kingdomName . ' (!= ' . $taxonKingdom . ')';
+					$retArr[$nameUsageID]['error'] = '<a href="https://api.checklistbank.org/dataset/' . $this->checklistBankKey . '/nameusage/' . $nameUsageID . '" target="_blank">' . $name . '</a> skipped, wrong kingdom: ' . $this->kingdomName . ' (!= ' . $taxonKingdom . ')';
 					continue;
 				}
 				$retArr[$nameUsageID]['label'] = $cbNameUsage['labelHtml'];
@@ -538,7 +539,7 @@ class TaxonomyHarvester extends Manager{
 				$retArr[$nameUsageID]['status'] = $cbNameUsage['status'];
 				if($cbNameUsage['status'] == 'accepted'){
 					$retArr[$nameUsageID]['isPreferred'] = true;
-					$retArr[$nameUsageID]['apiUrl'] = 'https://api.checklistbank.org/dataset/' . $this->colDatasetKey . '/tree/' . $nameUsageID . '/children?&extinct=false';
+					$retArr[$nameUsageID]['apiUrl'] = 'https://api.checklistbank.org/dataset/' . $this->checklistBankKey . '/tree/' . $nameUsageID . '/children?&extinct=false';
 				}
 				else $retArr[$nameUsageID]['isPreferred'] = false;
 			}
@@ -572,7 +573,7 @@ class TaxonomyHarvester extends Manager{
 	}
 
 	private function addColChildern($id, $datasetKey, $nodeSciname, $parentTid, $rankLimit){
-		$url = 'https://api.checklistbank.org/dataset/' . $this->colDatasetKey . '/tree/' . $id . '/children?&extinct=false';
+		$url = 'https://api.checklistbank.org/dataset/' . $this->checklistBankKey . '/tree/' . $id . '/children?&extinct=false';
 		//echo '<div>API link: <a href="'.$url.'" target="_blank">'.$url.'</a></div>';
 		$contentArr = $this->getContentString($url);
 		if(isset($contentArr['str'])){
@@ -1249,10 +1250,22 @@ class TaxonomyHarvester extends Manager{
 			$rs->free();
 		}
 		if($loadTaxon){
+			//Add taxon record, if necessary
 			if(!$newTid){
 				if(isset($taxonArr['source']) && strlen($taxonArr['source']) > $this->taxaFieldArr['source']['size']){
 					$taxonArr['source'] = substr($taxonArr['source'],0,$this->taxaFieldArr['source']['size']);
 				}
+				/*
+				if(empty($taxonArr['rankid'])){
+					//Taxon is a non-standard rank, thus assign parent rank +1
+					//If parent rank is non-standard and approaching the next standard unit rank, then keep at same rank as parent
+					if($rankID = $this->getTaxonRankID($parentTid)){
+						if($rankID % 10 < 9) $rankID += 1;
+						$taxonArr['rankid'] = $rankID;
+
+					}
+				}
+				*/
 				$sqlInsert = 'INSERT INTO taxa(sciname, unitind1, unitname1, unitind2, unitname2, unitind3, unitname3, author, rankid, source, modifiedUid) '.
 					'VALUES("'.$this->cleanInStr($taxonArr['sciname']).'",'.
 					(isset($taxonArr['unitind1']) && $taxonArr['unitind1']?'"'.$this->cleanInStr($taxonArr['unitind1']).'"':'NULL').',"'.
@@ -1286,12 +1299,10 @@ class TaxonomyHarvester extends Manager{
 						//$parentTid = $this->processSciname($taxonArr['parent']['sciname']);
 					}
 				}
-
 				if(!$parentTid){
 					$this->logOrEcho('ERROR loading '.$taxonArr['sciname'].': unable to get parentTid',1);
 					return false;
 				}
-
 				//Establish acceptance
 				if(!$tidAccepted) $tidAccepted = $newTid;
 				$sqlInsert2 = 'INSERT INTO taxstatus(tid, tidAccepted, taxAuthId, parentTid, family, UnacceptabilityReason, modifiedUid)
@@ -1499,7 +1510,7 @@ class TaxonomyHarvester extends Manager{
 			$unitname1 = $this->cleanInStr(array_shift($unitArr));
 			if(strlen($unitname1) == 1) $unitname1 = $this->cleanInStr(array_shift($unitArr));
 			$unitname2 = $this->cleanInStr(array_shift($unitArr));
-			if(strlen($unitname2) == 1) $unitname2 = $this->cleanInStr(array_shift($unitArr));
+			if($unitname2 && strlen($unitname2) == 1) $unitname2 = $this->cleanInStr(array_shift($unitArr));
 			$infraEpithetArr = array();
 			foreach($unitArr as $str){
 				if(!in_array($str, $infraArr)){
@@ -1718,6 +1729,19 @@ class TaxonomyHarvester extends Manager{
 		}
 		$rs->free();
 		return $retArr;
+	}
+
+	private function getTaxonRankID($tid){
+		$rankID = 0;
+		$sql = 'SELECT rankid FROM taxa WHERE tid = ?';
+		if($stmt = $this->conn->prepare($sql)){
+			$stmt->bind_param('i', $tid);
+			$stmt->execute();
+			$stmt->bind_result($rankID);
+			$stmt->fetch();
+			$stmt->close();
+		}
+		return $rankID;
 	}
 
 	//Setters and getters

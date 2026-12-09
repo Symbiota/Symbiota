@@ -108,7 +108,7 @@ $childArr = $clManager->getChildrenChecklist()
 						<a href="checklist.php?clid=<?= $k ?>" target="_blank"><?= $clName ?></a>
 						<?php
 						if($cArr['pclid'] == $clid){
-							$confirmStr = $LANG['SURE'] . $clName . $LANG['AS_CHILD'];
+							$confirmStr = $LANG['SURE'] . ' ' . $clName . ' ' . $LANG['AS_CHILD'];
 							echo '<a href="checklistadmin.php?submitaction=delchild&tabindex=2&cliddel=' . $k . '&clid=' . $clid . '&pid=' . $pid . '" onclick="return confirm(\'' . $confirmStr . '\')">';
 							echo '<img src="../images/del.png" style="width:1em;" /></a>';
 							echo '</a>';
