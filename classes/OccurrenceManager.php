@@ -5,6 +5,8 @@ include_once($SERVER_ROOT . '/classes/OccurrenceTaxaManager.php');
 include_once($SERVER_ROOT . '/classes/AssociationManager.php');
 include_once($SERVER_ROOT . '/classes/utilities/OccurrenceUtil.php');
 include_once($SERVER_ROOT . '/classes/utilities/Language.php');
+include_once($SERVER_ROOT . '/classes/utilities/Sanitize.php');
+
 Language::load('classes/OccurrenceManager');
 
 class OccurrenceManager extends OccurrenceTaxaManager {
@@ -868,7 +870,7 @@ class OccurrenceManager extends OccurrenceTaxaManager {
 			else{
 				if($k === 'db'){
 					$queryTerm = 'all';
-					$sessionKey = 'query' . $_SERVER['REQUEST_URI'] . '/db';
+					$sessionKey = 'query' . Sanitize::outString($_SERVER['REQUEST_URI']) . '/db';
 					if(!empty($_SESSION[$sessionKey])) $queryTerm = $_SESSION[$sessionKey];
 					return $this->cleanOutStr($queryTerm);
 				}
