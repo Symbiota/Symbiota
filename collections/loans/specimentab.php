@@ -58,7 +58,7 @@ $specList = $loanManager->getSpecimenList($loanId, $sortTag);
 				f.tidinterpreted.value = data.tid;
 			}
 			else{
-	            alert("<?php echo $LANG['TAXON_NOT_FOUND']; ?>");
+	            alert("<?= $LANG['TAXON_NOT_FOUND']; ?>");
 				f.scientificnameauthorship.value = "";
 				f.family.value = "";
 				f.tidinterpreted.value = "";
@@ -77,7 +77,7 @@ $specList = $loanManager->getSpecimenList($loanId, $sortTag);
 			}
 		}
 		if(!cbChecked){
-			alert("<?php echo $LANG['PLS_SEL_SPECIMENS']; ?>");
+			alert("<?= $LANG['PLS_SEL_SPECIMENS']; ?>");
 			return false;
 		}
 		return true;
@@ -85,7 +85,7 @@ $specList = $loanManager->getSpecimenList($loanId, $sortTag);
 
 	function processSpecimen(f,splist){
 		if(!f.catalognumber.value){
-			alert("<?php echo $LANG['PLS_ENTER_CATNO']; ?>");
+			alert("<?= $LANG['PLS_ENTER_CATNO']; ?>");
 			return false;
 		}
 		else{
@@ -99,14 +99,14 @@ $specList = $loanManager->getSpecimenList($loanId, $sortTag);
 			})
 			.done(function(retStr) {
 				if(retStr == "0"){
-					$("#message-span").html("<?php echo $LANG['ERROR_NO_SPECS']; ?>");
+					$("#message-span").html("<?= $LANG['ERROR_NO_SPECS']; ?>");
 					$("#message-span").css("color","red");
 				}
 				else if(retStr == "1"){
 					f.catalognumber.value = '';
-					let msgStr = "<?php echo $LANG['SUCCESS_SPEC'] . ' '; ?>";
-					if(mode == "link") msgStr = msgStr + "<?php echo $LANG['LINKED']; ?>";
-					else msgStr = msgStr + "<?php echo $LANG['CHECKED_IN']; ?>";
+					let msgStr = "<?= $LANG['SUCCESS_SPEC'] . ' '; ?>";
+					if(mode == "link") msgStr = msgStr + "<?= $LANG['LINKED']; ?>";
+					else msgStr = msgStr + "<?= $LANG['CHECKED_IN']; ?>";
 					$("#message-span").html(msgStr);
 					$("#message-span").css("color","green");
 
@@ -117,21 +117,21 @@ $specList = $loanManager->getSpecimenList($loanId, $sortTag);
 				}
 				else if(retStr == "2"){
 					if(mode == "link"){
-						$("#message-span").html("<?php echo $LANG['MORE_THAN_ONE']; ?>");
+						$("#message-span").html("<?= $LANG['MORE_THAN_ONE']; ?>");
 						$("#message-span").css("color","red");
 					}
 					else{
-						$("#message-span").html("<?php echo $LANG['SUCCESS_MORE_THAN']; ?>");
+						$("#message-span").html("<?= $LANG['SUCCESS_MORE_THAN']; ?>");
 						$("#message-span").css("color","orange");
 					}
 				}
 				else if(retStr == "3"){
 					if(mode == "link"){
-						$("#message-span").html("<?php echo $LANG['WARNING_ALREADY_LINKED']; ?>");
+						$("#message-span").html("<?= $LANG['WARNING_ALREADY_LINKED']; ?>");
 						$("#message-span").css("color","orange");
 					}
 					else{
-						$("#message-span").html("<?php echo $LANG['WARNING_ALREADY_CHECKED']; ?>");
+						$("#message-span").html("<?= $LANG['WARNING_ALREADY_CHECKED']; ?>");
 						$("#message-span").css("color","orange");
 					}
 				}
@@ -144,7 +144,7 @@ $specList = $loanManager->getSpecimenList($loanId, $sortTag);
 				}, 4000);
 			})
 			.fail(function() {
-				alert("<?php echo $LANG['TECHNICAL_ERROR']; ?>");
+				alert("<?= $LANG['TECHNICAL_ERROR']; ?>");
 			});
 		}
 		return false;
@@ -243,43 +243,43 @@ $specList = $loanManager->getSpecimenList($loanId, $sortTag);
 <div id="outloanspecdiv">
 	<div id="menu-div">
 		<fieldset>
-			<legend><?php echo $LANG['MENU_OPTIONS']; ?></legend>
+			<legend><?= $LANG['MENU_OPTIONS']; ?></legend>
 			<ul>
-				<li><a href="#" onclick="displayBatchPanel(true,'speclink');return false;"><?php echo $LANG['LINK_VIA_CATNUM']; ?></a></li>
-				<li><a href="#" onclick="displayBarcodePanel(true,'speclink');return false;"><?php echo $LANG['LINK_VIA_BARCODE']; ?></a></li>
-				<li><a href="#" onclick="displayBatchPanel(true,'speccheckin');return false;"><?php echo $LANG['CHECKIN_VIA_CATNUM']; ?></a></li>
-				<li><a href="#" onclick="displayBarcodePanel(true,'speccheckin');return false;"><?php echo $LANG['CHECKIN_VIA_BARCODE']; ?></a></li>
-				<li><a href="#" onclick="displayNewDetPanel(true);return false;"><?php echo $LANG['ADD_DETS']; ?></a></li>
-				<li><a href="outgoing.php?formsubmit=exportSpecimenList&loanid=<?php echo htmlspecialchars($loanId, ENT_COMPAT | ENT_HTML401 | ENT_SUBSTITUTE) . '&collid=' . htmlspecialchars($collid, ENT_COMPAT | ENT_HTML401 | ENT_SUBSTITUTE); ?>"><?php echo $LANG['EXPORT_FULL_LIST']; ?></a></li>
-				<li><a href="#" onclick="displayBatchActionPanel(true);return false;"><?php echo $LANG['DISPLAY_BATCH_FORM']; ?></a></li>
+				<li><a href="#" onclick="displayBatchPanel(true,'speclink');return false;"><?= $LANG['LINK_VIA_CATNUM']; ?></a></li>
+				<li><a href="#" onclick="displayBarcodePanel(true,'speclink');return false;"><?= $LANG['LINK_VIA_BARCODE']; ?></a></li>
+				<li><a href="#" onclick="displayBatchPanel(true,'speccheckin');return false;"><?= $LANG['CHECKIN_VIA_CATNUM']; ?></a></li>
+				<li><a href="#" onclick="displayBarcodePanel(true,'speccheckin');return false;"><?= $LANG['CHECKIN_VIA_BARCODE']; ?></a></li>
+				<li><a href="#" onclick="displayNewDetPanel(true);return false;"><?= $LANG['ADD_DETS']; ?></a></li>
+				<li><a href="outgoing.php?formsubmit=exportSpecimenList&loanid=<?= htmlspecialchars($loanId, ENT_COMPAT | ENT_HTML401 | ENT_SUBSTITUTE) . '&collid=' . htmlspecialchars($collid, ENT_COMPAT | ENT_HTML401 | ENT_SUBSTITUTE); ?>"><?= $LANG['EXPORT_FULL_LIST']; ?></a></li>
+				<li><a href="#" onclick="displayBatchActionPanel(true);return false;"><?= $LANG['DISPLAY_BATCH_FORM']; ?></a></li>
 			</ul>
 		</fieldset>
 	</div>
 	<div id="batchSpec-div" style="display:none">
 		<fieldset>
-			<legend><?php echo $LANG['BATCH_PROCESS_CATNUMS']; ?></legend>
-			<div  class="info-div"><?php echo $LANG['BATCH_PROCESS_EXPLAIN']; ?></div>
+			<legend><?= $LANG['BATCH_PROCESS_CATNUMS']; ?></legend>
+			<div  class="info-div"><?= $LANG['BATCH_PROCESS_EXPLAIN']; ?></div>
 			<form name="batchaddform" action="outgoing.php" method="post">
 				<div class="field-div">
-					<label><?php echo $LANG['PROC_MODE']; ?>:</label>
-					<span class="radio-span"><input class="speclink" name="processmode" type="radio" value="link" /> <?php echo $LANG['SPEC_LINKING']; ?></span>
-					<span class="radio-span"><input class="speccheckin" name="processmode" type="radio" value="checkin" /> <?php echo $LANG['SPEC_CHECKIN']; ?></span>
+					<label><?= $LANG['PROC_MODE']; ?>:</label>
+					<span class="radio-span"><input class="speclink" name="processmode" type="radio" value="link" /> <?= $LANG['SPEC_LINKING']; ?></span>
+					<span class="radio-span"><input class="speccheckin" name="processmode" type="radio" value="checkin" /> <?= $LANG['SPEC_CHECKIN']; ?></span>
 				</div>
 				<div class="field-div">
-					<label><?php echo $LANG['CATNUMS']; ?>:</label><br/>
+					<label><?= $LANG['CATNUMS']; ?>:</label><br/>
 					<textarea name="catalogNumbers" cols="6" style="width:700px"></textarea>
 				</div>
 				<div class="field-div">
 					<label>Target:</label>
-					<span class="radio-span"><input name="targetidentifier" type="radio" value="allid" /> <?php echo $LANG['ALL_IDS']; ?></span>
-					<span class="radio-span"><input name="targetidentifier" type="radio" value="catnum" checked /> <?php echo $LANG['CATNO']; ?></span>
-					<span class="radio-span"><input name="targetidentifier" type="radio" value="other" /> <?php echo $LANG['OTHER_CATNUMS']; ?></span>
+					<span class="radio-span"><input name="targetidentifier" type="radio" value="allid" /> <?= $LANG['ALL_IDS']; ?></span>
+					<span class="radio-span"><input name="targetidentifier" type="radio" value="catnum" checked /> <?= $LANG['CATNO']; ?></span>
+					<span class="radio-span"><input name="targetidentifier" type="radio" value="other" /> <?= $LANG['OTHER_CATNUMS']; ?></span>
 				</div>
 				<div class="field-div">
-					<input name="collid" type="hidden" value="<?php echo $collid; ?>" />
-					<input name="loanid" type="hidden" value="<?php echo $loanId; ?>" />
+					<input name="collid" type="hidden" value="<?= $collid; ?>" />
+					<input name="loanid" type="hidden" value="<?= $loanId; ?>" />
 					<div style="float:left;margin-top:15px;margin-left:15px">
-						<button name="formsubmit" type="submit" value="batchProcessSpecimens"><?php echo $LANG['PROCESS_SPECS']; ?></button>
+						<button name="formsubmit" type="submit" value="batchProcessSpecimens"><?= $LANG['PROCESS_SPECS']; ?></button>
 					</div>
 				</div>
 			</form>
@@ -287,114 +287,114 @@ $specList = $loanManager->getSpecimenList($loanId, $sortTag);
 	</div>
 	<div id="barcodeSpec-div" style="display:none">
 		<fieldset>
-			<legend><?php echo $LANG['BARCODE_SCANNING']; ?></legend>
-			<form name="barcodeaddform" method="post" onsubmit="processSpecimen(this,<?php echo (!$specList?'0':'1'); ?>);return false;">
-				<div class="info-div"><?php echo $LANG['BARCODE_SCANNING_EXPLAIN']; ?></div>
+			<legend><?= $LANG['BARCODE_SCANNING']; ?></legend>
+			<form name="barcodeaddform" method="post" onsubmit="processSpecimen(this,<?= (!$specList?'0':'1'); ?>);return false;">
+				<div class="info-div"><?= $LANG['BARCODE_SCANNING_EXPLAIN']; ?></div>
 				<div class="field-div">
 					<label>Processing mode:</label>
-					<span class="radio-span"><input class="speclink" name="processmode" type="radio" value="link" /> <?php echo $LANG['SPEC_LINKING']; ?></span>
-					<span class="radio-span"><input class="speccheckin" name="processmode" type="radio" value="checkin" /> <?php echo $LANG['SPEC_CHECKIN']; ?></span>
+					<span class="radio-span"><input class="speclink" name="processmode" type="radio" value="link" /> <?= $LANG['SPEC_LINKING']; ?></span>
+					<span class="radio-span"><input class="speccheckin" name="processmode" type="radio" value="checkin" /> <?= $LANG['SPEC_CHECKIN']; ?></span>
 				</div>
 				<div class="field-div">
-					<label><?php echo $LANG['BARCODE_CATNUM']; ?>:</label>
+					<label><?= $LANG['BARCODE_CATNUM']; ?>:</label>
 					<input type="text" autocomplete="off" name="catalognumber" maxlength="255" style="width:300px;border:2px solid black;text-align:center;" value="" />
 					<span id="message-span"></span>
 				</div>
 				<div class="field-div">
 					<label>Target:</label>
-					<span class="radio-span"><input name="targetidentifier" type="radio" value="allid" /> <?php echo $LANG['ALL_IDS']; ?></span>
-					<span class="radio-span"><input name="targetidentifier" type="radio" value="catnum" checked /> <?php echo $LANG['CATNO']; ?></span>
-					<span class="radio-span"><input name="targetidentifier" type="radio" value="other" /> <?php echo $LANG['OTHER_CATNUMS']; ?></span>
+					<span class="radio-span"><input name="targetidentifier" type="radio" value="allid" /> <?= $LANG['ALL_IDS']; ?></span>
+					<span class="radio-span"><input name="targetidentifier" type="radio" value="catnum" checked /> <?= $LANG['CATNO']; ?></span>
+					<span class="radio-span"><input name="targetidentifier" type="radio" value="other" /> <?= $LANG['OTHER_CATNUMS']; ?></span>
 				</div>
 				<div style="padding-top:8px;clear:left;float:left;">
-					<input name="collid" type="hidden" value="<?php echo $collid; ?>" />
-					<input name="loanid" type="hidden" value="<?php echo $loanId; ?>" />
-					<button name="formsubmit" type="submit"><?php echo $LANG['PROCESS_SPEC']; ?></button>
+					<input name="collid" type="hidden" value="<?= $collid; ?>" />
+					<input name="loanid" type="hidden" value="<?= $loanId; ?>" />
+					<button name="formsubmit" type="submit"><?= $LANG['PROCESS_SPEC']; ?></button>
 				</div>
 			</form>
 			<form name="refreshspeclist" action="outgoing.php" method="post" style="float:left; margin:8px;">
-				<input name="loanid" type="hidden" value="<?php echo $loanId; ?>" />
-				<input name="collid" type="hidden" value="<?php echo $collid; ?>" />
+				<input name="loanid" type="hidden" value="<?= $loanId; ?>" />
+				<input name="collid" type="hidden" value="<?= $collid; ?>" />
 				<input name="tabindex" type="hidden" value="1" />
-				<button name="formsubmit" type="submit"><?php echo $LANG['REFRESH_LIST']; ?></button>
+				<button name="formsubmit" type="submit"><?= $LANG['REFRESH_LIST']; ?></button>
 			</form>
 		</fieldset>
 	</div>
-	<div id="speclist-div" style="<?php echo (!$specList?'display:none;':''); ?>">
+	<div id="speclist-div" style="<?= (!$specList?'display:none;':''); ?>">
 		<form name="speceditform" action="outgoing.php" method="post" onsubmit="return verifySpecEditForm(this)" >
 			<div id="newdet-div" style="display:none;">
 				<fieldset id="newdet-fieldset">
-					<legend><b><?php echo $LANG['ADD_A_DET']; ?></b></legend>
+					<legend><b><?= $LANG['ADD_A_DET']; ?></b></legend>
 					<div style='margin:3px;'>
-						<b><?php echo $LANG['ID_QUALIFIER']; ?>:</b>
-						<input type="text" name="identificationqualifier" title="<?php echo $LANG['ID_QUALIFIER_EX']; ?>" />
+						<b><?= $LANG['ID_QUALIFIER']; ?>:</b>
+						<input type="text" name="identificationqualifier" title="<?= $LANG['ID_QUALIFIER_EX']; ?>" />
 					</div>
 					<div style='margin:3px;'>
-						<label for="dafsciname"><b><?php echo $LANG['SCI_NAME']; ?></b></label>:
+						<label for="dafsciname"><b><?= $LANG['SCI_NAME']; ?></b></label>:
 						<input type="text" id="dafsciname" name="sciname" required style="width:350px;" onfocus="initLoanDetAutocomplete(this.form)" />
 						<input type="hidden" id="daftidtoadd" name="tidinterpreted" value="" />
 						<input type="hidden" name="family" value="" />
 					</div>
 					<div style='margin:3px;'>
-						<b><?php echo $LANG['AUTHOR']; ?>:</b>
+						<b><?= $LANG['AUTHOR']; ?>:</b>
 						<input type="text" name="scientificnameauthorship" style="width:200px;" />
 					</div>
 					<div style='margin:3px;'>
-						<b><?php echo $LANG['CONFIDENCE_IN_DET']; ?>:</b>
+						<b><?= $LANG['CONFIDENCE_IN_DET']; ?>:</b>
 						<select name="confidenceranking">
-							<option value="8"><?php echo $LANG['HIGH']; ?></option>
-							<option value="5" selected><?php echo $LANG['MEDIUM']; ?></option>
-							<option value="2"><?php echo $LANG['LOW']; ?></option>
+							<option value="8"><?= $LANG['HIGH']; ?></option>
+							<option value="5" selected><?= $LANG['MEDIUM']; ?></option>
+							<option value="2"><?= $LANG['LOW']; ?></option>
 						</select>
 					</div>
 					<div style='margin:3px;'>
-						<label for="identifiedby"><b><?php echo $LANG['DETERMINER']; ?></b></label>:
+						<label for="identifiedby"><b><?= $LANG['DETERMINER']; ?></b></label>:
 						<input type="text" name="identifiedby" id="identifiedby" required style="width:200px;" />
 					</div>
 					<div style='margin:3px;'>
-						<label for="dateidentified"><b><?php echo $LANG['DATE']; ?></b></label>:
+						<label for="dateidentified"><b><?= $LANG['DATE']; ?></b></label>:
 						<input type="text" name="dateidentified" id="dateidentified" required onchange="detDateChanged(this.form);" />
 					</div>
 					<div style='margin:3px;'>
-						<b><?php echo $LANG['REFERENCE']; ?>:</b>
+						<b><?= $LANG['REFERENCE']; ?>:</b>
 						<input type="text" name="identificationreferences" style="width:350px;" />
 					</div>
 					<div style='margin:3px;'>
-						<b><?php echo $LANG['NOTES']; ?>:</b>
+						<b><?= $LANG['NOTES']; ?>:</b>
 						<input type="text" name="identificationremarks" style="width:350px;" />
 					</div>
 					<div style='margin:3px;'>
-						<input type="checkbox" name="makecurrent" value="1" /> <?php echo $LANG['MAKE_THIS_CURRENT']; ?>
+						<input type="checkbox" name="makecurrent" value="1" /> <?= $LANG['MAKE_THIS_CURRENT']; ?>
 					</div>
 					<div style='margin:3px;'>
-						<input type="checkbox" name="printqueue" value="1" /> <?php echo $LANG['ADD_TO_PRINT']; ?>
+						<input type="checkbox" name="printqueue" value="1" /> <?= $LANG['ADD_TO_PRINT']; ?>
 					</div>
 					<div style='margin:15px;'>
 						<div style="float:left;">
-							<button type="submit" name="formsubmit" value="addDeterminations"><?php echo $LANG['ADD_NEW_DET']; ?></button>
+							<button type="submit" name="formsubmit" value="addDeterminations"><?= $LANG['ADD_NEW_DET']; ?></button>
 						</div>
 					</div>
 				</fieldset>
 			</div>
 			<div id="batchaction-div" style="margin:10px;display:none">
 				<fieldset style="width:800px">
-					<legend><?php echo $LANG['BATCH_FORM_ACTIONS']; ?></legend>
+					<legend><?= $LANG['BATCH_FORM_ACTIONS']; ?></legend>
 					<div style="float:left;margin-right:20px">
-						<button name="formsubmit" type="submit" value="checkinSpecimens"><?php echo $LANG['BATCH_CHECK_IN']; ?></button><br/>
+						<button name="formsubmit" type="submit" value="checkinSpecimens"><?= $LANG['BATCH_CHECK_IN']; ?></button><br/>
 					</div>
 					<div style="float:left;">
-						<button name="formsubmit" type="submit" value="deleteSpecimens" onclick="return confirm('<?php echo $LANG['SURE_REMOVE_FROM_LOAN']; ?>')"><?php echo $LANG['REMOVE_SPECS']; ?></button><br/>
+						<button name="formsubmit" type="submit" value="deleteSpecimens" onclick="return confirm('<?= $LANG['SURE_REMOVE_FROM_LOAN']; ?>')"><?= $LANG['REMOVE_SPECS']; ?></button><br/>
 					</div>
-					<input name="collid" type="hidden" value="<?php echo $collid; ?>" />
-					<input name="loanid" type="hidden" value="<?php echo $loanId; ?>" />
+					<input name="collid" type="hidden" value="<?= $collid; ?>" />
+					<input name="loanid" type="hidden" value="<?= $loanId; ?>" />
 					<input name="tabindex" type="hidden" value="1" />
 				</fieldset>
 			</div>
 			<table class="styledtable" style="font-size:12px;">
 				<tr>
-					<th class="form-checkbox"><input type="checkbox" onclick="selectAll(this);" title="<?php echo $LANG['SEC_DESEL_ALL']; ?>" /></th>
+					<th class="form-checkbox"><input type="checkbox" onclick="selectAll(this);" title="<?= $LANG['SEC_DESEL_ALL']; ?>" /></th>
 					<th>&nbsp;</th>
-					<th><?php echo $LANG['CATNO']; ?>
+					<th><?= $LANG['CATNO']; ?>
 					<?php
 					$tagArr = $loanManager->getIdentifierTagArr();
 					ksort($tagArr);
@@ -408,8 +408,8 @@ $specList = $loanManager->getSpecimenList($loanId, $sortTag);
 					}
 					?>
 					</th>
-					<th><?php echo $LANG['DETAILS']; ?></th>
-					<th><?php echo $LANG['DATE_RETURNED']; ?></th>
+					<th><?= $LANG['DETAILS']; ?></th>
+					<th><?= $LANG['DATE_RETURNED']; ?></th>
 				</tr>
 				<?php
 				$specSortArr = $loanManager->getSpecimenSortArr();
@@ -418,14 +418,14 @@ $specList = $loanManager->getSpecimenList($loanId, $sortTag);
 					?>
 					<tr>
 						<td class="form-checkbox">
-							<input name="occid[]" type="checkbox" value="<?php echo $occid; ?>" />
+							<input name="occid[]" type="checkbox" value="<?= $occid; ?>" />
 						</td>
 						<td>
 							<div>
-								<a href="#" onclick="openIndPopup(<?php echo $occid; ?>); return false;"><img class="icon-img" src="../../images/list.png" title="<?php echo $LANG['OPEN_SPECIMEN_DETAILS']; ?>" /></a><br/>
+								<a href="#" onclick="openIndPopup(<?= $occid; ?>); return false;"><img class="icon-img" src="../../images/list.png" title="<?= $LANG['OPEN_SPECIMEN_DETAILS']; ?>" /></a><br/>
 							</div>
 							<div>
-								<a href="#" onclick="openEditorPopup(<?php echo $occid; ?>); return false;"><img class="icon-img" src="../../images/edit.png" title="<?php echo $LANG['OPEN_OCC_EDITOR']; ?>" /></a>
+								<a href="#" onclick="openEditorPopup(<?= $occid; ?>); return false;"><img class="icon-img" src="../../images/edit.png" title="<?= $LANG['OPEN_OCC_EDITOR']; ?>" /></a>
 							</div>
 						</td>
 						<td>
@@ -456,5 +456,5 @@ $specList = $loanManager->getSpecimenList($loanId, $sortTag);
 			</table>
 		</form>
 	</div>
-	<div id="nospecdiv" style="margin:20px;font-size:120%;<?php echo ($specList?'display:none;':''); ?>"><?php echo $LANG['NO_SPECS_REGISTERED']; ?></div>
+	<div id="nospecdiv" style="margin:20px;font-size:120%;<?= ($specList?'display:none;':''); ?>"><?= $LANG['NO_SPECS_REGISTERED']; ?></div>
 </div>

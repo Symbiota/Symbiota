@@ -101,7 +101,8 @@ if($isEditor){
 	}
 	elseif ($formSubmit == "delAttachment") {
 		// Delete correspondence attachment
-		if (array_key_exists('attachid',$_REQUEST) && is_numeric($_REQUEST['attachid'])) $loanManager->deleteAttachment($_REQUEST['attachid']);
+		$attachID = Sanitize::int($_REQUEST['attachid']);
+		if($attachID) $loanManager->deleteAttachment($attachID);
 		$statusStr = $loanManager->getErrorMessage();
 	}
 	elseif ($formSubmit == "saveAttachment") {
@@ -172,13 +173,13 @@ $specimenTotal = $loanManager->getSpecimenTotal($loanId);
 				?>
 				<hr/>
 				<div style="margin:15px;color:<?= $colorStr ?>;">
-					<?= $statusStr ?>
+					<?= Sanitize::outString($statusStr) ?>
 				</div>
 				<hr/>
 				<?php
 			}
-
 			$loanArr = $loanManager->getLoanOutDetails($loanId);
+			Sanitize::out($loanArr);
 			?>
 			<div id="tabs" style="margin:0px;">
 				<ul>
@@ -220,7 +221,7 @@ $specimenTotal = $loanManager->getSpecimenTotal($loanId);
 										<?php
 										$instArr = $loanManager->getInstitutionArr();
 										foreach($instArr as $k => $v){
-											echo '<option value="' . $k . '" ' . ($loanArr['iidborrower']==$k?'SELECTED':'') . '>' . $v . '</option>';
+											echo '<option value="' . $k . '" ' . ($loanArr['iidborrower']==$k?'SELECTED':'') . '>' . Sanitize::outString($v) . '</option>';
 										}
 										?>
 									</select>

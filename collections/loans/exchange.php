@@ -106,6 +106,7 @@ if($isEditor){
 				<div id="exchangedetaildiv" style="">
 					<?php
 					$exchangeArr = $loanManager->getExchangeDetails($exchangeId);
+					Sanitize::out($exchangeArr);
 					?>
 					<form name="editexchangegiftform" action="exchange.php" method="post">
 						<fieldset>
@@ -151,7 +152,7 @@ if($isEditor){
 												<?php
 												$instArr = $loanManager->getInstitutionArr();
 												foreach($instArr as $k => $v){
-													echo '<option value="' . $k.'" ' . ($k==$exchangeArr['iid']?'SELECTED':'') . '>' . $v . '</option>';
+													echo '<option value="' . $k.'" ' . ($k==$exchangeArr['iid']?'SELECTED':'') . '>' . Sanitize::outString($v) . '</option>';
 												}
 												?>
 											</select>
@@ -209,7 +210,7 @@ if($isEditor){
 												<?php
 												$instArr = $loanManager->getInstitutionArr();
 												foreach($instArr as $k => $v){
-													echo '<option value="' . $k . '" ' . ($k==$exchangeArr['iid']?'SELECTED':'') . '>' . $v . '</option>';
+													echo '<option value="' . $k . '" ' . ($k==$exchangeArr['iid']?'SELECTED':'') . '>' . Sanitize::outString($v) . '</option>';
 												}
 												?>
 											</select>

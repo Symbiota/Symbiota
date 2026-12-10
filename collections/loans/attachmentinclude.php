@@ -17,11 +17,19 @@ if($attachmentArr !== false){
 				if ($attachmentArr) {
 					echo '<ul>';
 					foreach($attachmentArr as $attachId => $attachArr){
-						echo '<li><div style="float: left;">' . $attachArr['timestamp'] . ' -</div>';
-						echo '<div style="float: left; margin-left: 5px;"><a href="../../' .
-							$attachArr['path'] . $attachArr['filename']  . '" target="_blank">' .
-							($attachArr['title'] != "" ? $attachArr['title'] : $attachArr['filename']) . '</a></div>';
-						echo '<a href="' . $attachmentAction . '?collid=' . $collid . $pathVariable . '&attachid=' . $attachId . '&formsubmit=delAttachment"><img src="../../images/del.png" class="img-icon" style="margin-left: 5px;"></a></li>';
+						$title = $attachArr['title'];
+						if(!$title) $title = $attachArr['filename'];
+						?>
+						<li>
+							<div style="float: left;"><?= $attachArr['timestamp'] ?> -</div>
+							<div style="float: left; margin-left: 5px;">
+								<a href="../../<?= Sanitize::outString($attachArr['path'] . $attachArr['filename']) ?>" target="_blank"><?= Sanitize::outString($title) ?></a>
+							</div>
+							<a href="<?= $attachmentAction . '?collid=' . $collid . $pathVariable . '&attachid=' . $attachId ?>&formsubmit=delAttachment">
+								<img src="../../images/del.png" class="img-icon" style="margin-left: 5px;">
+							</a>
+						</li>
+						<?php
 					}
 					echo '</ul>';
 				}
@@ -43,7 +51,7 @@ if($attachmentArr !== false){
 					}
 					else{
 						?>
-						<input name="loanidentifierborr" type="hidden" value="<?php echo ($loanArr['loanidentifierborr'] ? $loanArr['loanidentifierborr'] : $loanArr['loanidentifierown']); ?>" />
+						<input name="loanidentifierborr" type="hidden" value="<?= ($loanArr['loanidentifierborr'] ? $loanArr['loanidentifierborr'] : $loanArr['loanidentifierown']); ?>" />
 						<?php
 					}
 				}
