@@ -47,7 +47,7 @@ $LANG['ADD_CORRESPONDENCE_ATTACH'] = 'Añadir Correspondencia Adjunta';
 $LANG['ATTACH_TITLE'] = 'Título de ';
 $LANG['SAVE_ATTACH'] = 'Guardar Archivo Adjunto';
 $LANG['ATTACH_DESCRIPTION'] = 'Tipos de archivo aceptados incluyen PDF, Word, Excel, imágenes (.jpg/.jpeg or png), y archivos de texto (.txt). </br>
-									PDFs, imágenes y archivos de texto son preferidos, ya que serán desplegados en el navegador.';
+							PDFs, imágenes y archivos de texto son preferidos, ya que serán desplegados en el navegador.';
 $LANG['RETURN_LOAN_INDEX'] = 'Regresar a Página de Índice de Préstamos';
 $LANG['SURE_DELETE_EX'] = 'Está seguro que quiere borrar permanentemente este intercambio?';
 $LANG['NOT_AUTHORIZED'] = 'No está autorizado para añadir registros de ocurrencia';

@@ -1051,22 +1051,23 @@ class OccurrenceLoans extends Manager{
 		}
 
 		// Recreate the filename, appending the loan identifier and current date stamp to make the filename more unique
-		$filename = pathinfo($file['name'], PATHINFO_FILENAME) . '_' . $type . $identifier .
-			'_' . date('Y-m-d', time()) . '.' . pathinfo($file['name'], PATHINFO_EXTENSION);
+		$filename = pathinfo($file['name'], PATHINFO_FILENAME) . '_' . $type . $identifier . '.' . pathinfo($file['name'], PATHINFO_EXTENSION);
 
 		// Replace any invalid filename characters and sanitize filename
-		$filename = $this->cleanInStr(str_replace(array('\\','/',':','*','?','"','<','>','|', '..'),'_',$filename));
+		$filename = preg_replace('/[^a-zA-Z0-9._-]+/', '_', $filename);
+		$filename = trim($filename, '._-');
+		$filename = preg_replace('/_+/', '_', $filename);
 
 		// Keep filename size within 255 bytes
 		if (mb_strlen($filename, "UTF-8") > 255) {
-			$this->errorMessage = 'Error: The filename of the attachment: ' . $file['name'] . 'is too long';
+			$this->errorMessage = 'Error: The filename is too long';
 			return false;
 		}
 
 		// Check to make sure same filename doesn't already exist for this loan/date combo
 		if (file_exists($fullPath . $filename)) {
-				$this->errorMessage = 'Error: A file with the same name has already been uploaded today for this loan.';
-				return false;
+			$this->errorMessage = 'Error: A file with the same name has already been uploaded today for this loan.';
+			return false;
 		}
 
 		// Check to make sure this is an uploaded file and that it can be moved successfully

@@ -2,12 +2,9 @@
 /*
 ------------------
 Language: Français (French)
-Translated by: Google Translate
- Date Translated: 2024/03/01
-
+Translated by: Google Translate (2024/03/01)
 ------------------
 */
-
 // from exchange.php
 $LANG['EXCHANGE_MNG'] = 'Gestion des échanges';
 $LANG['COL_MNG_MENU'] = 'Menu de gestion des collections';
@@ -44,13 +41,13 @@ $LANG['SHIPPING_SERVICE'] = 'Service d\'expédition';
 $LANG['DESCRIPTION'] = 'Description';
 $LANG['NOTES'] = 'Notes';
 $LANG['ADDITIONAL_MESSAGE'] = 'Message supplémentaire';
-$LANG['ENREGISTRER'] = 'Enregistrer';
+$LANG['SAVE'] = 'Enregistrer';
 $LANG['CORRESPONDENCE_ATTACH'] = 'Pièces jointes de correspondance';
 $LANG['ADD_CORRESPONDENCE_ATTACH'] = 'Ajouter une pièce jointe de correspondance';
 $LANG['ATTACH_TITLE'] = 'Titre de la pièce jointe';
 $LANG['SAVE_ATTACH'] = 'Enregistrer la pièce jointe';
 $LANG['ATTACH_DESCRIPTION'] = 'Les types de fichiers pris en charge incluent PDF, Word, Excel, les images (.jpg/.jpeg ou png) et les fichiers texte (.txt). </br>
-Les fichiers PDF, images et texte sont préférés, car ils s\'afficheront dans le navigateur.';
+						Les fichiers PDF, images et texte sont préférés, car ils s\'afficheront dans le navigateur.';
 $LANG['RETURN_LOAN_INDEX'] = 'Retourner à la page d\'index des prêts';
 $LANG['SURE_DELETE_EX'] = 'Êtes-vous sûr de vouloir supprimer définitivement cet échange ?';
 $LANG['NOT_AUTHORIZED'] = 'Vous n\'êtes pas autorisé à ajouter des enregistrements d\'occurrence';
@@ -70,7 +67,7 @@ $LANG['INCLUDING'] = 'y compris';
 $LANG['INCOMING_EX_RECEIVED'] = 'Échange entrant ; Reçu ';
 $LANG['MOUNTED'] = 'monté';
 $LANG['UNMOUNTED'] = 'démonté';
-$LANG['CADEAU'] = 'cadeau';
+$LANG['GIFT'] = 'cadeau';
 $LANG['GIFT_FOR_DET'] = 'cadeau-pour-det';
 $LANG['BALANCE'] = 'Solde';
 $LANG['ADJUSTMENT_OF'] = 'Ajustement de';
@@ -124,8 +121,8 @@ $LANG['SEND_INSTITUTION'] = 'Envoyer à l\'établissement';
 $LANG['CREATE_LOAN'] = 'Créer un prêt';
 $LANG['EXTERNAL_COLL'] = 'collection externe';
 $LANG['DUE'] = 'due';
-$LANG['FERMÉ'] = 'Fermé';
-$LANG['OUVERT'] = 'OUVERT';
+$LANG['CLOSED'] = 'Fermé';
+$LANG['OPEN'] = 'OUVERT';
 $LANG['NO_OUTGOING_LOANS'] = 'Aucun prêt sortant ne correspond à vos critères de recherche';
 $LANG['NO_OUTGOING_LOANS_REG'] = 'Aucun prêt sortant n\'est enregistré pour cette collection';
 $LANG['OPTIONS'] = 'Options';
@@ -164,9 +161,9 @@ $LANG['MAILING_ACCT_NO'] = 'Numéro de compte de messagerie';
 $LANG['PRINT_METHOD'] = 'Méthode d\'impression';
 $LANG['PRINT_BROWSER'] = 'Imprimer dans le navigateur';
 $LANG['EXPORT_TO_DOC'] = 'Exporter vers DOCX';
-$LANG['ANGLAIS'] = 'Anglais';
+$LANG['ENGLISH'] = 'Anglais';
 $LANG['ENG_SPN'] = 'Anglais/Espagnol';
-$LANG['ESPAGNOL'] = 'Espagnol';
+$LANG['SPANISH'] = 'Espagnol';
 $LANG['INVOICE'] = 'Facture';
 $LANG['SPEC_LIST'] = 'Liste des spécimens';
 $LANG['MAILING_LABEL'] = 'Étiquette de diffusion';
@@ -207,8 +204,6 @@ $LANG['BARCODE_SCANNING_EXPLAIN'] = 'Traitement des échantillons en scannant le
 $LANG['BARCODE_CATNUM'] = 'Code-barres/N° de catalogue';
 $LANG['PROCESS_SPEC'] = 'Spécimen de processus';
 $LANG['ADD_A_DET'] = 'Ajouter une nouvelle détermination';
-
-
 $LANG['ID_QUALIFIER_EX'] = 'par ex. cf, aff, etc.';
 $LANG['BATCH_FORM_ACTIONS'] = 'Actions de sélection de formulaire par lots';
 $LANG['BATCH_CHECK_IN'] = 'Échantillons d\'enregistrement par lots';

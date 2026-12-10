@@ -311,44 +311,11 @@ if($isEditor){
 					$loanType = 'in';
 					$identifier = $loanId;
 					include('reportsinclude.php');
-					$attachments = $loanManager->getAttachments('loan', $loanId);
-					if($attachments !== false){
-						?>
-						<div>
-							<form id="attachmentform" name="attachmentform" action="incoming.php" method="post" enctype="multipart/form-data" onsubmit="return verifyFileUploadForm(this)">
-								<fieldset>
-									<legend><?php echo $LANG['CORRESPONDENCE_ATTACH']; ?></legend>
-									<?php
-									// Add any correspondence attachments
-									if ($attachments) {
-										echo '<ul>';
-										foreach($attachments as $attachId => $attachArr){
-											echo '<li><div style="float: left;">' . $attachArr['timestamp'] . ' -</div>';
-											echo '<div style="float: left; margin-left: 5px;"><a href="../../' .
-												$attachArr['path'] . $attachArr['filename']  . '" target="_blank" rel="noopener">' .
-												($attachArr['title'] != "" ? $attachArr['title'] : $attachArr['filename']) . '</a></div>';
-											echo '<a href="incoming.php?collid=' . $collid . '&loanid=' . $loanId . '&attachid=' . $attachId . '&formsubmit=delAttachment"><img src="../../images/del.png" style="width: 1.2em; margin-left: 5px;"></a></li>';
-										}
-										echo '</ul>';
-									}
-									?>
 
-									<input name="collid" type="hidden" value="<?php echo $collid; ?>" />
-									<input name="loanid" type="hidden" value="<?php echo $loanId; ?>" />
-									<input name="loanidentifierborr" type="hidden" value="<?php echo ($loanArr['loanidentifierborr'] ? $loanArr['loanidentifierborr'] : $loanArr['loanidentifierown']); ?>" />
-									<label style="font-weight: bold;"><?php echo $LANG['ADD_CORRESPONDENCE_ATTACH']; ?>:<sup>*</sup> </label><br/>
-									<label><?php echo $LANG['ATTACH_TITLE']; ?>: </label>
-									<input name="uploadtitle" type="text" placeholder=" optional, replaces filename" maxlength="80" size="30" />
-									<input id="uploadfile" name="uploadfile" type="file" size="30" onchange="verifyFileSize(this)">
-									<button class="top-breathing-room-rel-sm" name="formsubmit" type="submit" value="saveAttachment"><?php echo $LANG['SAVE_ATTACH']; ?></button>
-									<div style="margin-left: 10px"><br/>
-									<sup>*</sup><?php echo $LANG['ATTACH_DESCRIPTION']; ?>
-									</div>
-								</fieldset>
-							</form>
-						</div>
-						<?php
-					}
+					//Following variables are used within attachmentinclude.php
+					$attachmentAction = 'incoming.php';
+					$pathVariable = '&loanid=' . $loanId;
+					include('attachmentinclude.php');
 					?>
 					<div style="margin:20px"><b>&lt;&lt; <a href="index.php?collid=<?= $collid ?>"><?= $LANG['RETURN_LOAN_INDEX'] ?></a></b></div>
 				</div>
