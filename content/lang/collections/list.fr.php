@@ -70,7 +70,7 @@ $LANG['MAP_HEADER'] = 'Carte';
 $LANG['MAP_DISPLAY'] = 'Afficher les coordonnées sur la carte';
 $LANG['MAP_DESCRIPTION'] = 'La fonctionnalité de cartes fournit aux utilisateurs une carte interactive qui peut se déplacer (en faisant glisser la souris) et zoomer (en utilisant la molette de la souris).
 	Les points de collecte sont affichés sous forme de marqueurs colorés qui, une fois cliqués, affichent toutes les informations sur cette collection. Lorsque plusieurs espèces sont interrogées
-	(séparées par des points-virgules), des marqueurs de couleurs différentes désignent chaque espèce individuelle.';
+	(séparés par des virgules ou des points-virgules), des marqueurs de couleurs différentes désignent chaque espèce individuelle.';
 $LANG['KML_HEADER'] = 'KML';
 $LANG['KML_DESCRIPTION'] = 'Cela crée un fichier KML à utiliser dans Google Earth ou toute autre application utilisant des fichiers KML.';
 $LANG['KML_EXTRA'] = 'Ajouter Champs Supplémentaires';

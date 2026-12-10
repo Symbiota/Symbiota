@@ -18,7 +18,7 @@ $LANG['DATA_CLEAN_MEN'] = 'Menú de Limpieza de Datos';
 $LANG['SPEC_MAN'] = 'Manejo de Especímenes';
 $LANG['TAX_NAME_CLEAN'] = 'Limpiador de Nombres Taxonómicos';
 $LANG['MULT_CLEAN_TOOL'] = 'Herramienta de Limpieza para Colecciones Múltiples';
-$LANG['COLS'] = 'colecciones';
+$LANG['DISPLAY_COLLECTIONS'] = 'mostrar colecciones';
 $LANG['MULT_COL_SEL'] = 'Seleccionador de Colecciones Múltiples';
 $LANG['SEL_UNSEL_ALL'] = 'Seleccionar / Deseleccionar Todo';
 $LANG['EVAL_COLS'] = 'Evaluar Colecciones';
@@ -41,9 +41,5 @@ $LANG['ANALYZE_NAMES'] = 'Analizar Nombres Taxonómicos';
 $LANG['WILL_IMPROVE_LINKAGES'] = 'La siguiente herramienta ejecutará una serie de algoritmos que pasará los nombres por varios filtros para mejorar enlaces al tesauro taxonómico';
 $LANG['DEEP_INDEX'] = 'Realizar un Indexado Profundo de Taxa';
 $LANG['NO_PERM'] = 'ERROR: no tiene permisos para editar esta colección';
-$LANG['BATCH_TAXON_CLEAN'] = 'Herramienta de Limpieza Taxonómica por Lote';
-$LANG['COL_SELECTOR'] = 'Seleccionador de Colecciones';
-$LANG['ERROR_COLID_NUL'] = 'ERROR: Identificador de la colección es nulo';
-$LANG['ADD_BUTTON'] = 'Botón Agregar';
 
 ?>

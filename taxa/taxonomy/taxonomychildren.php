@@ -16,7 +16,7 @@ $childrenArr = $taxonEditorObj->getChildren();
 ?>
 <script>
 </script>
-<div style="min-height:400px; height:auto !important; height:400px; ">
+<div style="min-height:500px; height:auto !important; height:400px; ">
 	<div style="margin:15px;">
 		<b><?php echo (isset($LANG['CHILDREN_TAXA'])?$LANG['CHILDREN_TAXA']:'Children Taxa'); ?></b>
 		<div style="margin:10px">

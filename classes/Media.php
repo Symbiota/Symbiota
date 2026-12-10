@@ -81,7 +81,7 @@ class Media {
 	}
 
 	/**
-	 * 
+	 *
 	 * @param mixed $institutioncode
 	 * @param mixed $collectioncode
 	 * @param mixed $catalognumber Optional; defaults to null.
@@ -398,7 +398,8 @@ class Media {
 		}
 
 		if(!self::getAllowedMime($post_arr['format'])) {
-			throw new MediaException(MediaException::FileTypeNotAllowed, ' ' . $post_arr['format']);
+			$formatSanitized = substr(preg_replace('/[^a-zA-Z0-9\/.+_-]/', '', $post_arr['format']), 0, 100);
+			throw new MediaException(MediaException::FileTypeNotAllowed, ' ' . $formatSanitized);
 		}
 
 		$keyValuePairs = [
@@ -546,7 +547,7 @@ class Media {
 					$width = $size[0];
 					$height = $size[1];
 
-					$urls = [ 
+					$urls = [
 						'thumbnailUrl' => [
 							'name' => self::addToFilename($file['name'], '_tn'),
 							'width' => $GLOBALS['IMG_TN_WIDTH']?? 200,

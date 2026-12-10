@@ -52,7 +52,7 @@ $verifyArr = $taxonEditorObj->verifyDeleteTaxon();
 		return true;
 	}
 </script>
-<div style="min-height:400px; height:auto !important; height:400px; ">
+<div style="min-height:500px; height:auto !important; height:400px; ">
 	<div style="margin:15px 0px">
 		<?= $LANG['TAXON_MUST_BE_EVALUATED'] ?>
 

@@ -255,7 +255,7 @@ if ($isEditor) {
 					<li><a href="taxonomychildren.php?tid=<?= $tid . '&taxauthid=' . $taxAuthId ?>"><?= $LANG['CHILDREN_TAXA'] ?></a></li>
 					<li><a href="taxonomydelete.php?tid=<?= $tid ?>&genusstr=<?= Sanitize::outString($taxonEditorObj->getUnitName1()) ?>"><?= $LANG['DELETE'] ?></a></li>
 				</ul>
-				<div id="editorDiv" style="height:400px;">
+				<div id="editorDiv" style="min-height:500px;">
 					<div style="float:right;cursor:pointer;" onclick="toggleEditFields()" title="<?= $LANG['TOGGLE_TAXON_EDITING'] ?>">
 						<img style='width:1.3em;border:0px;' src='../../images/edit.png' />
 					</div>
@@ -442,7 +442,7 @@ if ($isEditor) {
 						</div>
 					</form>
 				</div>
-				<div id="taxonstatusdiv" style="min-height:400px;">
+				<div id="taxonstatusdiv" style="min-height:500px;">
 					<fieldset style="width:95%;">
 						<legend><b><?= $LANG['TAX_PLACEMENT'] ?></b></legend>
 						<div style="padding:3px 7px;margin:-12px -10px 5px 0px;float:right;">
@@ -702,7 +702,7 @@ if ($isEditor) {
 						</div>
 					</fieldset>
 				</div>
-				<div id="hierarchydiv" style="height:400px;">
+				<div id="hierarchydiv" style="min-height:500px;">
 					<fieldset style="width:420px;padding:25px;">
 						<legend><b><?= $LANG['QUERY_HIERARCHY'] ?></b></legend>
 						<div style="float:right;" title="<?= $LANG['REBUILD_HIERARCHY'] ?>">

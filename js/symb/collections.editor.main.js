@@ -60,6 +60,126 @@ $(document).ready(function () {
     }
   }
 
+  if (localityAutoLookup) {
+    $("#fflocality").autocomplete({
+      source: function (request, response) {
+        $.ajax({
+          url: "rpc/getlocality.php",
+          data: {
+            collid: document.fullform.collid.value,
+            recordedby: $("input[name=recordedby]").val(),
+            eventdate: $("input[name=eventdate]").val(),
+            locality: request.term,
+          },
+          success: function (data) {
+            response(data);
+          },
+        });
+      },
+      minLength: 4,
+      select: function (event, ui) {
+        $.each(ui.item, function (k, v) {
+          var elem = $("input[name=" + k + "]");
+          if (!elem.length) elem = $("textarea[name=" + k + "]");
+          if (elem.val() == "") {
+            elem.val(v);
+            elem.css("backgroundColor", "lightblue");
+            fieldChanged(k);
+          }
+        });
+        ui.item.value = ui.item.locality;
+      },
+    });
+    if ($("input[name=localautodeactivated]").is(":checked")) {
+      $("#fflocality").autocomplete("option", "disabled", true);
+      $("#fflocality").attr("autocomplete", "on");
+    }
+  }
+
+  $("#locationid").autocomplete({
+    source: function (request, response) {
+      $.ajax({
+        url: "rpc/getlocality.php",
+        data: {
+          collid: document.fullform.collid.value, 
+          locationid: request.term,
+        },
+        success: function (data) {
+          response(data);
+        },
+      });
+    },
+    minLength: 3,
+    select: function (event, ui) {
+      event.preventDefault();
+      $.each(ui.item, function (k, v) {
+        var elem = $("input[name=" + k + "]");
+        if (!elem.length) elem = $("textarea[name=" + k + "]");
+        if (elem.val() == "") {
+          elem.val(v);
+          elem.css("backgroundColor", "lightblue");
+          fieldChanged(k);
+        }
+      });
+      let baseValue = ui.item.value;
+      baseValue = baseValue.substring(0, baseValue.indexOf(" || "));
+      this.value = baseValue;
+    },
+  });
+
+  window.initLocalitySuggest({
+    country: {
+      id: "ffcountry",
+      change: () => fieldChanged("country"),
+    },
+    state_province: {
+      id: "ffstate",
+      change: () => fieldChanged("stateprovince"),
+    },
+    county: {
+      id: "ffcounty",
+      change: () => fieldChanged("county"),
+    },
+    municipality: {
+      id: "ffmunicipality",
+      change: () => fieldChanged("municipality"),
+    },
+  });
+
+  //Misc fields with lookups
+  $("textarea[name=associatedtaxa]").autocomplete(
+    {
+      source: function (request, response) {
+        $.getJSON(
+          "rpc/getspeciessuggest.php",
+          { term: extractLast(request.term) },
+          response
+        );
+      },
+      search: function () {
+        // custom minLength
+        var term = extractLast(this.value);
+        if (term.length < 4) return false;
+      },
+      focus: function () {
+        // prevent value inserted on focus
+        return false;
+      },
+      select: function (event, ui) {
+        var terms = split(this.value);
+        // remove the current input
+        terms.pop();
+        // add the selected item
+        terms.push(ui.item.value);
+        this.value = terms.join(", ");
+        return false;
+      },
+    },
+    { autoFocus: true }
+  );
+
+  autocompleteTagNames();
+
   $("#catalognumber").keydown(function (evt) {
     var evt = evt ? evt : event ? event : null;
     if (evt.keyCode == 13) return false;
@@ -84,27 +204,23 @@ function addIdentifierField(clickedObj) {
   // Hook jquery-ui autocomplete to the newly inserted inputs
 }
 
-function confirmDeleteIdentifier(idKey, occId) {
-    if (confirm(translations.IDENTIFIER_DELETE)) {
-        deleteIdentifier(idKey, occId);
-        return false;
-    }
-    return false;
-}
-
 function deleteIdentifier(identID, occid) {
   if (identID != "") {
-    //alert("rpc/deleteIdentifier.php?identifierID="+identID+"&occid="+occid);
-    $.ajax({
-      type: "POST",
-      url: "rpc/deleteIdentifier.php",
-      dataType: "json",
-      data: { identifierID: identID, occid: occid },
-    }).done(function (response) {
-      if (response == 1) $("#idRow-" + identID).remove();
-      //else alert("Error deleting identifier");
-    });
+    if (confirm(translations.IDENTIFIER_DELETE)) {
+      //alert("rpc/deleteIdentifier.php?identifierID="+identID+"&occid="+occid);
+      $.ajax({
+        type: "POST",
+        url: "rpc/deleteIdentifier.php",
+        dataType: "json",
+        data: { identifierID: identID, occid: occid },
+      }).done(function (response) {
+        if (response.statusCode == 204) $("#idRow-" + identID).remove();
+        else alert("Error deleting identifier");
+      });
+      return false;
+    }
   }
+  return false;
 }
 
 function localAutoChanged(cbObj) {

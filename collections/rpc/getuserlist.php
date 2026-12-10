@@ -4,9 +4,19 @@ include_once($SERVER_ROOT.'/classes/OccurrenceDataset.php');
 
 $term = ($_REQUEST['term']);
 
-$datasetManager = new OccurrenceDataset();
-$retArr = $datasetManager->getUserList($term);
+if(!$SYMB_UID){
+	echo 'null';
+	exit;
+}
 
-echo json_encode($retArr);
+if($IS_ADMIN || array_key_exists('CollAdmin', $USER_RIGHTS) || array_key_exists('ClCreate',$USER_RIGHTS)){
+
+    $datasetManager = new OccurrenceDataset();
+    $retArr = $datasetManager->getUserList($term);
+
+    echo json_encode($retArr);
+
+ }
+ else echo 'null';
 
 ?>

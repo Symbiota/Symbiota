@@ -70,7 +70,7 @@ $LANG['MAP_HEADER'] = 'Map';
 $LANG['MAP_DISPLAY'] = 'Display coordinates in Map';
 $LANG['MAP_DESCRIPTION'] = 'The maps feature provides users an interactive map that can pan (by dragging the mouse) and zoom (by using the mouse wheel).
 	Collection points are displayed as colored markers that when clicked on, displays the full information for that collection. When multiple species are queried
-	(separated by semi-colons), different colored markers denote each individual species.';
+	(separated by commas or semicolons), different colored markers denote each individual species.';
 $LANG['KML_HEADER'] = 'KML';
 $LANG['KML_DESCRIPTION'] = 'This creates an KML file for use in Google Earth or any other application using KML files.';
 $LANG['KML_EXTRA'] = 'Add Extra Fields';
