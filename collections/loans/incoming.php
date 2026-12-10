@@ -15,16 +15,9 @@ $loanIdborr = array_key_exists('loanidentifierborr', $_REQUEST) ? Sanitize::int(
 $tabIndex = array_key_exists('tabindex', $_REQUEST) ? Sanitize::int($_REQUEST['tabindex']) : 0;
 $formSubmit = array_key_exists('formsubmit', $_REQUEST) ? $_REQUEST['formsubmit'] : '';
 
-$isEditor = 0;
-if($SYMB_UID && $collid){
-	if($IS_ADMIN || (array_key_exists('CollAdmin', $USER_RIGHTS) && in_array($collid, $USER_RIGHTS['CollAdmin']))
-		|| (array_key_exists('CollEditor', $USER_RIGHTS) && in_array($collid, $USER_RIGHTS['CollEditor']))){
-		$isEditor = 1;
-	}
-}
-
 $loanManager = new OccurrenceLoans();
-if($collid) $loanManager->setCollId($collid);
+$loanManager->setCollId($collid);
+$isEditor = $loanManager->isEditor();
 
 $statusStr = '';
 if($isEditor){

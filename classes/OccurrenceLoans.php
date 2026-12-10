@@ -1173,6 +1173,16 @@ class OccurrenceLoans extends Manager{
 		return $retArr;
 	}
 
+	//General support functions
+	public function isEditor(){
+		if($GLOBALS['SYMB_UID']) return true;
+		if($this->collid){
+			if(isset($GLOBALS['USER_RIGHTS']['CollAdmin']) && in_array($this->collid, $GLOBALS['USER_RIGHTS']['CollAdmin'])) return true;
+			if(isset($GLOBALS['USER_RIGHTS']['CollEditor']) && in_array($this->collid, $GLOBALS['USER_RIGHTS']['CollEditor'])) return true;
+		}
+		return false;
+	}
+
 	//Setters and getter
 	public function setCollId($id){
 		if(is_numeric($id)) $this->collid = $id;

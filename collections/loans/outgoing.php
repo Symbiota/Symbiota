@@ -17,16 +17,8 @@ $sortTag = (isset($_REQUEST['sortTag']) ? $_REQUEST['sortTag'] : '');
 $formSubmit = array_key_exists('formsubmit', $_REQUEST) ? $_REQUEST['formsubmit'] : '';
 
 $loanManager = new OccurrenceLoans();
-
-$isEditor = 0;
-if($SYMB_UID && $collid){
-	if($IS_ADMIN || (array_key_exists('CollAdmin',$USER_RIGHTS) && in_array($collid,$USER_RIGHTS['CollAdmin']))
-		|| (array_key_exists('CollEditor',$USER_RIGHTS) && in_array($collid,$USER_RIGHTS['CollEditor']))){
-		$isEditor = 1;
-	}
-}
-
-if($collid) $loanManager->setCollId($collid);
+$loanManager->setCollId($collid);
+$isEditor = $loanManager->isEditor();
 
 $statusStr = '';
 if($isEditor){
@@ -49,7 +41,7 @@ if($isEditor){
 		$occidArr = $_REQUEST['occid'];
 		foreach($occidArr as $k){
 			$occManager->setOccId($k);
-			$occManager->addDetermination($_REQUEST,$isEditor);
+			$occManager->addDetermination($_REQUEST, $isEditor);
 		}
 	}
 	elseif($formSubmit == 'batchProcessSpecimens'){
