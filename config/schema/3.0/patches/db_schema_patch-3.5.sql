@@ -132,7 +132,7 @@ FOR EACH ROW BEGIN
   INSERT IGNORE INTO geographicpolygonindex(geoThesID, occid, indexedAt)
   SELECT gp.geoThesID, NEW.occid, NOW()
   FROM geographicpolygon gp INNER JOIN geographicthesaurus gth ON gp.geoThesID = gth.geoThesID
-  WHERE gth.isSearchable = 1 AND gth.geoLevel = 110 AND gp.polygonIndexStatus = 'ready'
+  WHERE gth.isSearchable = 1 AND gth.geoLevel = 110 AND gp.indexStatus = 'ready'
   AND MBRContains(gp.footprintPolygon, NEW.lngLatPoint)
   AND ST_Contains(gp.footprintPolygon, NEW.lngLatPoint);
 END//
@@ -144,7 +144,7 @@ FOR EACH ROW BEGIN
   INSERT IGNORE INTO geographicpolygonindex(geoThesID, occid, indexedAt)
   SELECT gp.geoThesID, NEW.occid, NOW()
   FROM geographicpolygon gp INNER JOIN geographicthesaurus gth ON gp.geoThesID = gth.geoThesID
-  WHERE gth.isSearchable = 1 AND gth.geoLevel = 110 AND gp.polygonIndexStatus = 'ready'
+  WHERE gth.isSearchable = 1 AND gth.geoLevel = 110 AND gp.indexStatus = 'ready'
   AND MBRContains(gp.footprintPolygon, NEW.lngLatPoint)
   AND ST_Contains(gp.footprintPolygon, NEW.lngLatPoint);
 END//
