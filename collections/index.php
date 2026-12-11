@@ -6,7 +6,7 @@ include_once($SERVER_ROOT . '/classes/CollectionFormManager.php');
 
 Language::load([
 	'collections/sharedterms',
-	'collections/index', 
+	'collections/index',
 	'collections/search/index',
 ]);
 
@@ -15,7 +15,7 @@ header("Content-Type: text/html; charset=".$CHARSET);
 
 $collManager = new OccurrenceManager();
 $collManager->reset();
-$currentPage = $_SERVER['REQUEST_URI'];
+$currentPage = $CLIENT_ROOT . '/collections/index.php';
 
 $otherCatArr = $collManager->getOccurVoucherProjects();
 
@@ -100,7 +100,7 @@ $requestSuppliedCatChk = (array_key_exists('catChk', $_REQUEST) && $collectionFo
 		<div id="error-msgs" class="errors"></div>
 		<!-- <form  class="content" id="params-form" action="harvestparams.php" method="post" onsubmit="preventDefault(); return validateForm();"> -->
 		<form  class="content" id="params-form" method="post" action="harvestparams.php" style="grid-template-columns: none;">
-			<div style="display: flex; justify-content: flex-end; position: sticky; top: 1rem; z-index: 100;">
+			<div style="display: flex; justify-content: flex-end; position: sticky; top: 1rem;">
 				<button style="width: 75px; margin-right: 0.5rem;" id="search-btn" type="submit" name="action"><?php echo isset($LANG['SEARCH'])?$LANG['SEARCH']:'Search &gt'; ?></button>
 				<button style="margin-right: 0.5rem; background-color: var(--medium-color); width: 75px;" id="reset-btn" type="button"><?php echo $LANG['RESET'] ?></button>
 			</div>
@@ -128,7 +128,7 @@ $requestSuppliedCatChk = (array_key_exists('catChk', $_REQUEST) && $collectionFo
 			event.preventDefault();
 			simpleSearch();
 		});
-		
+
 	});
 </script>
 </html>

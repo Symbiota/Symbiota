@@ -25,7 +25,7 @@ try {
 	error_log($e->getMessage());
 }
 
-$creatorArray = Media::getCreatorArray();
+$creatorArray = Media::getCreatorArray(false);
 ?>
 <script type="text/javascript">
 	function verifyImgAddForm(f){
@@ -75,7 +75,7 @@ $creatorArray = Media::getCreatorArray();
 	});
 </script>
 <div id="imagediv" style="width:795px;">
-	<div style="float:right;cursor:pointer;" onclick="toggle('addimgdiv');" title="<?php echo $LANG['ADD_IMG']; ?>">
+	<div style="float:right;cursor:pointer;" onclick="toggle('addimgdiv');" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggle('addimgdiv');}" title="<?php echo $LANG['ADD_IMG']; ?>" role="button" tabindex="0">
 		<img style="border:0px;width:1.5em;" src="../../images/add.png" />
 	</div>
 	<div id="addimgdiv" style="display:<?php echo ($specImgArr?'none':''); ?>;">
@@ -211,12 +211,15 @@ $creatorArray = Media::getCreatorArray();
 								if(array_key_exists('MEDIA_DOMAIN', $GLOBALS)){
 									if(substr($imgUrl, 0, 1) == '/'){
 										$imgUrl = $GLOBALS['MEDIA_DOMAIN'] . $imgUrl;
+										$displayUrl = $imgUrl;
 									}
 									if($origUrl && substr($origUrl, 0, 1) == '/'){
 										$origUrl = $GLOBALS['MEDIA_DOMAIN'] . $origUrl;
+										$displayUrl = $origUrl;
 									}
 									if($tnUrl && substr($tnUrl, 0, 1) == '/'){
 										$tnUrl = $GLOBALS['MEDIA_DOMAIN'] . $tnUrl;
+										$displayUrl = $tnUrl;
 									}
 								}
 								echo '<a href="' . $imgUrl . '" target="_blank">';
@@ -224,7 +227,19 @@ $creatorArray = Media::getCreatorArray();
 									echo '<div style="font-weight:bold;font-size:140%">'.$imgArr['error'].'</div>';
 								}
 								else{
-									echo '<img src="' . $displayUrl . '" style="width:250px;" title="'.$imgArr["caption"].'" />';
+									$matchedTags = [];
+									foreach ($imageTagKeys as $tagKey => $tagDescr) {
+										if (isset($imgArr['tags'][$tagKey]) && $tagKey !== 'HasProblem') {
+											$matchedTags[] = rtrim(preg_replace('/^image\s+\S+\s+/i', '', $tagDescr), '.'); // Removes "Image shows/has/contains" from beginning
+										}
+									}
+
+									echo '<img src="' . $displayUrl . '" style="width:250px;overflow-wrap:anywhere;" title="'.$imgArr['caption'].'"
+									alt="Link of image '. $displayUrl .
+									'; Caption: ' . $imgArr['caption'] . 
+									'; Notes: ' . $imgArr['notes'] . 
+									'; Tags: '. (isset($imgArr['tags']['HasProblem']) ? str_replace('.', ', ', $imageTagKeys['HasProblem']) : '') . 
+									'Image contains ' . implode(', ', $matchedTags) . '.' . '"/>';
 								}
 								echo '</a>';
 								if($imgUrl != $origUrl) echo '<div><a href="' . $imgUrl .'" target="_blank">' . $LANG['OPEN_MED'] . '</a></div>';
@@ -233,14 +248,20 @@ $creatorArray = Media::getCreatorArray();
 							</td>
 						<?php elseif($imgArr['mediaType'] === 'audio'):?>
 							<td style="vertical-align: middle">
+								<?php
+									$audioUrl = $origUrl;
+									if(substr($audioUrl, 0, 4) != 'http' && array_key_exists('MEDIA_DOMAIN', $GLOBALS)){
+										$audioUrl = $GLOBALS['MEDIA_DOMAIN'] . $audioUrl;
+									}
+								?>
 								<audio controls>
-									<source src="<?= $origUrl ?>" type="<?= $imgArr['format'] ?>">
+									<source src="<?= $audioUrl ?>" type="<?= $imgArr['format'] ?>">
 									Your browser does not support the audio element.
 								</audio>
 							</td>
 						<?php endif?>
 						<td class="imgInfo" style="text-align:left;padding:10px;">
-							<div style="float:right;cursor:pointer;" onclick="toggle('img<?php echo $imgId; ?>editdiv');" title="<?php echo $LANG['EDIT_METADATA']; ?>">
+							<div style="float:right;cursor:pointer;" onclick="toggle('img<?php echo $imgId; ?>editdiv');" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggle('img<?php echo $imgId; ?>editdiv');}" title="<?php echo $LANG['EDIT_METADATA']; ?> " role="button" tabindex="0">
 								<img style="border:0px;width:1.2em;" src="../../images/edit.png" />
 							</div>
 							<div style="margin-top:30px;overflow-wrap: anywhere;">
@@ -285,11 +306,10 @@ $creatorArray = Media::getCreatorArray();
 								</div>
 								<div>
 									<b><?php echo $LANG['WEB_URL']; ?>: </b>
-									<a href="<?php echo $imgArr["url"]; ?>"  title="<?php echo $imgArr["url"]; ?>" target="_blank">
+									<a href="<?=  $imgUrl ?>"  title="<?=  $imgUrl ?>" target="_blank">
 										<?php
 										$urlDisplay = $imgArr["url"];
-										if($urlDisplay && strlen($urlDisplay) > 60) $urlDisplay = '...'.substr($urlDisplay,-60);
-										echo $urlDisplay;
+										echo ($urlDisplay && strlen($urlDisplay) > 60) ? $urlDisplay = '...'.substr($urlDisplay,-60) : $urlDisplay;
 										?>
 									</a>
 								</div>
@@ -297,16 +317,18 @@ $creatorArray = Media::getCreatorArray();
 									<b><?php echo $LANG['LARGE_IMG_URL']; ?>: </b>
 									<a href="<?= $origUrl ?>" title="<?= $origUrl ?>" target="_blank">
 										<?php
-										echo $origUrl && strlen($origUrl) > 60?
-										'...'.substr($origUrl,-60):
-										$origUrl;
+										$origUrlDisplay = $imgArr["originalUrl"];
+										echo ($origUrlDisplay && strlen($origUrlDisplay) > 60) ? $origUrlDisplay = '...'.substr($origUrlDisplay,-60) : $origUrlDisplay;
 										?>
 									</a>
 								</div>
 								<div>
 									<b><?php echo $LANG['THUMB_URL']; ?>: </b>
 									<a href="<?= $tnUrl ?>" title="<?= $tnUrl ?>" target="_blank">
-										<?= $tnUrl && strlen($tnUrl) > 60 ? '...' . substr($tnUrl,-60) : $tnUrl ?>
+										<?php
+										$tnUrlDisplay = $imgArr["thumbnailUrl"];
+										echo ($tnUrlDisplay && strlen($tnUrlDisplay) > 60) ? $tnUrlDisplay= '...'.substr($tnUrlDisplay,-60) : $tnUrlDisplay;
+										?>
 									</a>
 								</div>
 								<div>

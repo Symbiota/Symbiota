@@ -1,38 +1,39 @@
 <?php
 include_once('../../config/symbini.php');
-include_once($SERVER_ROOT.'/classes/TaxonomyCleaner.php');
+include_once($SERVER_ROOT . '/classes/TaxonomyCleaner.php');
 include_once($SERVER_ROOT . '/classes/utilities/Language.php');
+include_once($SERVER_ROOT . '/classes/utilities/Sanitize.php');
 
 Language::load('collections/cleaning/taxonomycleaner');
 
-header("Content-Type: text/html; charset=".$CHARSET);
+header('Content-Type: text/html; charset=' . $CHARSET);
 if(!$SYMB_UID) header('Location: ../../profile/index.php?refurl=../collections/cleaning/taxonomycleaner.php?'.htmlspecialchars($_SERVER['QUERY_STRING'], ENT_QUOTES));
 
-$collid = array_key_exists('collid',$_REQUEST)?$_REQUEST["collid"]:0;
-$autoClean = array_key_exists('autoclean',$_POST)?$_POST['autoclean']:0;
-$targetKingdom = array_key_exists('targetkingdom',$_POST)?$_POST['targetkingdom']:0;
-$taxResource = array_key_exists('taxresource',$_POST)?$_POST['taxresource']:array();
-$startIndex = array_key_exists('startindex',$_POST)?$_POST['startindex']:'';
-$limit = array_key_exists('limit',$_POST)?$_POST['limit']:20;
-$action = array_key_exists('submitaction',$_POST)?$_POST['submitaction']:'';
+$collid = array_key_exists('collid', $_REQUEST) ? $_REQUEST['collid'] : 0;
+$autoClean = empty($_POST['autoclean']) ? 0 : 1;
+$targetKingdom = array_key_exists('targetkingdom', $_POST) ? $_POST['targetkingdom'] : 0;
+$taxResource = array_key_exists('taxresource', $_POST) ? $_POST['taxresource'] : array();
+$startIndex = array_key_exists('startindex', $_POST) ? $_POST['startindex'] : '';
+$limit = array_key_exists('limit',$_POST) ? Sanitize::int($_POST['limit']) : 20;
+$batchMode = empty($_REQUEST['batchmode']) ? 0 : 1;
+$action = array_key_exists('submitaction', $_POST) ? $_POST['submitaction'] : '';
 
 $cleanManager = new TaxonomyCleaner();
-if(is_array($collid)) $collid = implode(',',$collid);
+if(is_array($collid)) $collid = implode(',', $collid);
 $activeCollArr = explode(',', $collid);
 
 foreach($activeCollArr as $k => $id){
-	if(!isset($USER_RIGHTS["CollAdmin"]) || !in_array($id,$USER_RIGHTS["CollAdmin"])) unset($activeCollArr[$k]);
+	if(!is_numeric($id)) unset($activeCollArr[$k]);
+	elseif(!$IS_ADMIN){
+		if(!isset($USER_RIGHTS['CollAdmin']) || !in_array($id, $USER_RIGHTS['CollAdmin'])) unset($activeCollArr[$k]);
+	}
 }
-if(!$activeCollArr && strpos($collid, ',')) $collid = 0;
-$cleanManager->setCollId($IS_ADMIN?$collid:implode(',',$activeCollArr));
+if($activeCollArr) $collid = implode(',',$activeCollArr);
+else $collid = 0;
+$cleanManager->setCollId($collid);
 
 $isEditor = false;
-if($IS_ADMIN){
-	$isEditor = true;
-}
-elseif($activeCollArr){
-	$isEditor = true;
-}
+if($IS_ADMIN || $activeCollArr) $isEditor = true;
 ?>
 <!DOCTYPE html>
 <html lang="<?php echo $LANG_TAG ?>">
@@ -157,76 +158,73 @@ elseif($activeCollArr){
 		<?php
 		$displayLeftMenu = (isset($taxa_admin_taxonomycleanerMenu)?$taxa_admin_taxonomycleanerMenu:'true');
 		include($SERVER_ROOT.'/includes/header.php');
+
+		$collMap = $cleanManager->getCollMap();
 		?>
 		<div class='navpath'>
-			<a href="../../index.php"><?php echo htmlspecialchars($LANG['HOME'], ENT_COMPAT | ENT_HTML401 | ENT_SUBSTITUTE); ?></a> &gt;&gt;
+			<a href="../../index.php"><?= $LANG['HOME'] ?></a> &gt;&gt;
 			<?php
 			if($collid && is_numeric($collid)){
 				?>
-				<a href="../misc/collprofiles.php?collid=<?php echo htmlspecialchars($collid, ENT_COMPAT | ENT_HTML401 | ENT_SUBSTITUTE); ?>&emode=1"><?php echo htmlspecialchars($LANG['COL_MAN_MEN'], ENT_COMPAT | ENT_HTML401 | ENT_SUBSTITUTE); ?></a> &gt;&gt;
-				<a href="index.php?collid=<?php echo htmlspecialchars($collid, ENT_COMPAT | ENT_HTML401 | ENT_SUBSTITUTE); ?>&emode=1"><?php echo htmlspecialchars($LANG['DATA_CLEAN_MEN'], ENT_COMPAT | ENT_HTML401 | ENT_SUBSTITUTE); ?></a> &gt;&gt;
+				<a href="../misc/collprofiles.php?collid=<?= $collid ?>&emode=1"><?= $LANG['COL_MAN_MEN'] ?></a> &gt;&gt;
+				<a href="index.php?collid=<?= $collid ?>&emode=1"><?= $LANG['DATA_CLEAN_MEN'] ?></a> &gt;&gt;
 				<?php
 			}
 			else{
 				?>
-				<a href="../../profile/viewprofile.php?tabindex=1"><?php echo htmlspecialchars($LANG['SPEC_MAN'], ENT_COMPAT | ENT_HTML401 | ENT_SUBSTITUTE); ?></a> &gt;&gt;
+				<a href="../../profile/viewprofile.php"><?= $LANG['SPEC_MAN'] ?></a> &gt;&gt;
 				<?php
 			}
 			?>
 			<b><?php echo $LANG['TAX_NAME_CLEAN']; ?></b>
 		</div>
-		<!-- inner text block -->
 		<div role="main" id="innertext">
+			<h1 class="page-heading screen-reader-only"><?= $LANG['TAX_CLEANING_TOOL'] ?></h1>
 			<?php
-			$collMap = $cleanManager->getCollMap();
 			if($collid){
-				if($isEditor){
+				if($batchMode){
+					echo '<h2>' . $LANG['MULT_CLEAN_TOOL'] . ' (<a href="#" onclick="$(\'#coll-select-div\').show()">' . $LANG['DISPLAY_COLLECTIONS'] . '</a>)</h2>';
+				}
+				else{
+					echo '<h2>' . $collMap[$collid]['collectionname'] . ' (' . $collMap[$collid]['code'] . ')</h2>';
+				}
+			}
+			if($batchMode){
+				if($collMap){
 					?>
-					<div style="float:left;font-weight: bold; font-size: 130%; margin-bottom: 10px">
-						<?php
-						if(is_numeric($collid)){
-							echo '<h1 class="page-heading">' . $LANG['TAX_CLEANING_TOOL'] . ': ' . $collMap[$collid]['collectionname'].' ('.$collMap[$collid]['code'].')</h1>';
-						}
-						else{
-							echo '<h1 class="page-heading">' . $LANG['MULT_CLEAN_TOOL'].' '.'(<a href="#" onclick="$(\'#collDiv\').show()" style="color:blue;text-decoration:underline">' . htmlspecialchars(count($activeCollArr), ENT_COMPAT | ENT_HTML401 | ENT_SUBSTITUTE) . ' ' . htmlspecialchars($LANG['COLS'], ENT_COMPAT | ENT_HTML401 | ENT_SUBSTITUTE) . '</a>)</h1>';
-						}
-						?>
+					<div id="coll-select-div" style="display:<?= $collid ? 'none' : 'block' ?>;">
+						<fieldset id="mult_coll_fs" style="padding: 15px;margin:20px;">
+							<legend><b><?= $LANG['MULT_COL_SEL'] ?></b></legend>
+							<form name="selectcollidform" action="taxonomycleaner.php" method="post" onsubmit="return checkSelectCollidForm(this)">
+								<div style="margin-bottom:10px">
+									<input id="selectall" name="selectall" type="checkbox" onclick="selectAllCollections(this);">
+									<label for="selectall"><?= $LANG['SEL_UNSEL_ALL'] ?></label>
+								</div>
+								<?php
+								foreach($collMap as $id => $collArr){
+									if(in_array($id, $USER_RIGHTS['CollAdmin'])){
+										?>
+										<div>
+											<input id="collid-<?= $id ?>" name="collid[]" type="checkbox" value="<?= $id ?>" <?= (in_array($id, $activeCollArr) ? 'CHECKED' : '') ?> />
+											<label for="collid-<?= $id ?>"><?= $collArr['collectionname'] . ' (' . $collArr['code'] . ')' ?></label>
+										</div>
+										<?php
+									}
+								}
+								?>
+								<div style="margin: 15px">
+									<input name="batchmode" value="<?= $batchMode ?>" type="hidden">
+									<button name="submitaction" type="submit" value="EvaluateCollections"><?= $LANG['EVAL_COLS'] ?></button>
+								</div>
+							</form>
+							<div>* <?= $LANG['ONLY_ADMIN_COLS'] ?></div>
+						</fieldset>
 					</div>
 					<?php
-					if(count($collMap) > 1 && $activeCollArr){
-						?>
-						<div style="float:left;margin-left:5px;"><a href="#" onclick="toggle('mult_coll_fs')"><img src="../../images/add.png" style="width:1em" alt="<?php echo (isset($LANG['ADD_BUTTON']) ? $LANG['ADD_BUTTON'] : 'Add Button') ?>" /></a></div>
-						<div style="clear:both">
-							<fieldset id="mult_coll_fs" style="display:none;padding: 15px;margin:20px;">
-								<legend><b><?php echo $LANG['MULT_COL_SEL']; ?></b></legend>
-								<form name="selectcollidform" action="taxonomycleaner.php" method="post" onsubmit="return checkSelectCollidForm(this)">
-									<div> <input id="selectall" name="selectall" type="checkbox" onclick="selectAllCollections(this);" /> <label for="selectall"> <?php echo $LANG['SEL_UNSEL_ALL']; ?> </label> </div>
-									<?php
-									foreach($collMap as $id => $collArr){
-										if(in_array($id, $USER_RIGHTS["CollAdmin"])){
-											echo '<div>';
-											echo '<input id="collid[' . $id . ']" name="collid[' . $id . ']" type="checkbox" value="" />' . '<label for="collid[' . $id . ']"> ' .$id.'" ' . (in_array($id,$activeCollArr) ? 'CHECKED' : '').' </label> ';
-											echo $collArr['collectionname'].' ('.$collArr['code'].')';
-											echo '</div>';
-										}
-									}
-									?>
-									<div style="margin: 15px">
-										<button name="submitaction" type="submit" value="EvaluateCollections"><?php echo $LANG['EVAL_COLS']; ?></button>
-									</div>
-								</form>
-								<div>* <?php echo $LANG['ONLY_ADMIN_COLS']; ?></div>
-							</fieldset>
-						</div>
-						<?php
-					}
-					if(count($activeCollArr) > 1){
-						echo '<div id="collDiv" style="display:none;margin:0px 20px;clear:both;">';
-						foreach($activeCollArr as $activeCollid){
-							echo '<div>'.$collMap[$activeCollid]['collectionname'].' ('.$collMap[$activeCollid]['code'].')</div>';
-						}
-						echo '</div>';
-					}
+				}
+			}
+			if($collid){
+				if($isEditor){
 					?>
 					<div style="margin:20px;clear:both;">
 						<?php
@@ -297,7 +295,7 @@ elseif($activeCollArr){
 										</div>
 										<div style="margin-bottom:5px;">
 											<label for="startindex"> <?php echo $LANG['START_INDEX']; ?>: </label>
-											<input id="startindex" name="startindex" type="text" value="<?php echo $startIndex; ?>" title="Enter a taxon name or letter of the alphabet to indicate where the processing should start" />
+											<input id="startindex" name="startindex" type="text" value="<?= Sanitize::outString($startIndex) ?>" title="Enter a taxon name or letter of the alphabet to indicate where the processing should start" />
 										</div>
 										<fieldset class="bottom-breathing-room">
 											<legend><?php echo $LANG['CLEAN_MAP_FUNCTION']; ?></legend>
@@ -305,6 +303,7 @@ elseif($activeCollArr){
 											<div style="float:left;margin-left:10px;"><input name="autoclean" id="fully" type="radio" value="1" <?php echo ($autoClean==1?'checked':''); ?> /> <label for="fully"> <?php echo $LANG['FULLY_AUTO']; ?> </label> </div>
 										</fieldset>
 										<div class="bottom-breathing-room">
+											<input name="batchmode" value="<?= $batchMode ?>" type="hidden">
 											<input name="collid" type="hidden" value="<?php echo $collid; ?>" />
 											<button name="submitaction" type="submit" value="AnalyzingNames" ><?php echo ($startIndex?$LANG['CONTINUE_ANALYZING']:$LANG['ANALYZE_NAMES']); ?></button>
 										</div>
@@ -319,6 +318,7 @@ elseif($activeCollArr){
 										<?php echo $LANG['WILL_IMPROVE_LINKAGES']; ?>
 									</div>
 									<div style="margin:10px">
+										<input name="batchmode" value="<?= $batchMode ?>" type="hidden">
 										<input name="collid" type="hidden" value="<?php echo $collid; ?>" />
 										<button name="submitaction" type="submit" value="deepindex"><?php echo $LANG['DEEP_INDEX']; ?></button>
 									</div>
@@ -332,36 +332,6 @@ elseif($activeCollArr){
 				else{
 					echo '<div><b>'.$LANG['NO_PERM'].'</b></div>';
 				}
-			}
-			elseif($collMap){
-				?>
-				<div style="margin:0px 0px 20px 20px;font-weight:bold;font-size:120%;"><?php echo $LANG['BATCH_TAXON_CLEAN']; ?></div>
-				<section class="fieldset-like">
-					<h2> <span> <?php echo $LANG['COL_SELECTOR']; ?> </span> </h2>
-					<form name="selectcollidform" action="taxonomycleaner.php" method="post" onsubmit="return checkSelectCollidForm(this)">
-						<div><input name="selectall" type="checkbox" onclick="selectAllCollections(this);" /> <?php echo $LANG['SEL_UNSEL_ALL']; ?></div>
-						<?php
-						foreach($collMap as $id => $collArr){
-							echo '<div>';
-							echo '<input name="collid[]" type="checkbox" value="'.$id.'" /> ';
-							echo $collArr['collectionname'].' ('.$collArr['code'].')';
-							echo '</div>';
-						}
-						?>
-						<div style="margin: 15px">
-							<button name="submitaction" type="submit" value="EvaluateCollections"><?php echo $LANG['EVAL_COLS']; ?></button>
-						</div>
-					</form>
-					<div>* <?php echo $LANG['ONLY_ADMIN_COLS']; ?></div>
-				</section>
-				<?php
-			}
-			else{
-				?>
-				<div style='font-weight:bold;font-size:120%;'>
-					<?php echo $LANG['ERROR_COLID_NUL']; ?>
-				</div>
-				<?php
 			}
 			?>
 		</div>

@@ -5,6 +5,8 @@ include_once($SERVER_ROOT . '/classes/OccurrenceTaxaManager.php');
 include_once($SERVER_ROOT . '/classes/AssociationManager.php');
 include_once($SERVER_ROOT . '/classes/utilities/OccurrenceUtil.php');
 include_once($SERVER_ROOT . '/classes/utilities/Language.php');
+include_once($SERVER_ROOT . '/classes/utilities/Sanitize.php');
+
 Language::load('classes/OccurrenceManager');
 
 class OccurrenceManager extends OccurrenceTaxaManager {
@@ -285,7 +287,8 @@ class OccurrenceManager extends OccurrenceTaxaManager {
 			$this->displaySearchArr[] = $pointArr[0] . ' ' . $pointArr[1] . ' +- ' . $pointArr[2] . $pointArr[3];
 		}
 		elseif(!empty($this->searchTermArr['footprintGeoJson'])){
-			$sqlWhere .= "AND (ST_Within(p.lngLatPoint,ST_GeomFromGeoJSON('".$this->searchTermArr['footprintGeoJson']."'))) ";
+			$sqlWhere .= "AND (MBRCONTAINS(ST_GeomFromGeoJSON('" . $this->searchTermArr['footprintGeoJson'] . "'), p.lngLatPoint))
+				AND (ST_Within(p.lngLatPoint,ST_GeomFromGeoJSON('" . $this->searchTermArr['footprintGeoJson'] . "'))) ";
 			$this->displaySearchArr[] = $this->LANG['POLYGON_SEARCH'];
 		}
 		if(array_key_exists('collector',$this->searchTermArr)){
@@ -299,14 +302,23 @@ class OccurrenceManager extends OccurrenceTaxaManager {
 			else{
 				$singleWordArr = array();
 				foreach($collectorArr as $value){
-					$value = $this->cleanInStr(str_replace(array('"', '+', '%'), '', $value));
+					$value = $this->cleanInStr(str_replace(array('"', '+'), '', $value));
 					if($value == 'NULL'){
 						$tempCollSqlArr[] = '(o.recordedby IS NULL)';
 						$tempCollTextArr[] = 'Collector IS NULL';
 					}
 					else{
 						if(strpos($value, ' ')){
-							$tempCollSqlArr[] = '(MATCH(o.recordedby) AGAINST("+'.str_replace(' ', ' +', $value).'" IN BOOLEAN MODE) AND o.recordedby LIKE "%'.$value.'%")';
+							$againstValueArr = explode(' ', $value);
+							foreach($againstValueArr as $k => $v){
+								if(!$v || strpos($v, '.') || strlen($v) < $this->fullTextMinTokenLength) unset($againstValueArr[$k]);
+							}
+							if($againstValueArr){
+								$tempCollSqlArr[] = '(MATCH(o.recordedby) AGAINST("+' . implode(' +', $againstValueArr) . '" IN BOOLEAN MODE) AND o.recordedby LIKE "%' . $value . '%")';
+							}
+							else{
+								$tempSqlArr[] = '(o.recordedby LIKE "%' . $value . '%")';
+							}
 						}
 						else{
 							if(strlen($value) < 3) $singleWordArr['sm'][] = $value;
@@ -705,7 +717,7 @@ class OccurrenceManager extends OccurrenceTaxaManager {
 		return $retDate;
 	}
 
-	protected function getTableJoins($sqlWhere){
+	protected function getTableJoins($sqlWhere, $forceSpatialIndex = false){
 		$sqlJoin = '';
 		if($sqlWhere){
 			if(array_key_exists('clid',$this->searchTermArr) && $this->searchTermArr['clid']){
@@ -729,7 +741,13 @@ class OccurrenceManager extends OccurrenceTaxaManager {
 				$sqlJoin .= 'INNER JOIN referenceoccurlink rl ON o.occid = rl.occid ';
 			}
 			if(array_key_exists('footprintGeoJson',$this->searchTermArr) || strpos($sqlWhere,'p.lngLatPoint') || array_key_exists('polygons',$this->searchTermArr)){
-				$sqlJoin .= 'INNER JOIN omoccurpoints p ON o.occid = p.occid ';
+				if($forceSpatialIndex > 50){
+					//Pagination with a high page number significantly beneftis from forcing polygon spatial index
+					$sqlJoin .= 'INNER JOIN omoccurpoints p FORCE INDEX (IX_omoccurpoints_latLngPoint) ON o.occid = p.occid ';
+				}
+				else{
+					$sqlJoin .= 'INNER JOIN omoccurpoints p ON o.occid = p.occid ';
+				}
 			}
 			if(array_key_exists('polygons',$this->searchTermArr)){
 				$polygonIDs = $this->searchTermArr['polygons'];
@@ -848,17 +866,23 @@ class OccurrenceManager extends OccurrenceTaxaManager {
 		$this->searchTermArr[$this->cleanInputStr($termKey)] = $this->cleanInputStr($termValue);
 	}
 
-	public function getSearchTerm($k, $currentPage = null){
-		if($k && isset($this->searchTermArr[$k])){
-			if(is_array($this->searchTermArr[$k])) {
-				return $this->cleanOutArray($this->searchTermArr[$k]);
-			} else {
-				return $this->cleanOutStr(trim($this->searchTermArr[$k],' ;'));
+	public function getSearchTerm($k){
+		if($k){
+			if(isset($this->searchTermArr[$k])){
+				if(is_array($this->searchTermArr[$k])) {
+					return $this->cleanOutArray($this->searchTermArr[$k]);
+				} else {
+					return $this->cleanOutStr(trim($this->searchTermArr[$k],' ;'));
+				}
 			}
-		}
-		if($k === 'db'){
-			$sessionKey = 'query' . $currentPage . '/db';
-			return $_SESSION[$sessionKey] ?? 'all';
+			else{
+				if($k === 'db'){
+					$queryTerm = 'all';
+					$sessionKey = 'query' . Sanitize::outString($_SERVER['REQUEST_URI']) . '/db';
+					if(!empty($_SESSION[$sessionKey])) $queryTerm = $_SESSION[$sessionKey];
+					return $this->cleanOutStr($queryTerm);
+				}
+			}
 		}
 		return '';
 	}
@@ -914,11 +938,7 @@ class OccurrenceManager extends OccurrenceTaxaManager {
 			if($v) $retStr .= '&'. $this->cleanOutStr($k) . '=' . $this->cleanOutStr($v);
 		}
 		if(isset($this->taxaArr['search'])){
-			$patternTaxonChars = '/^[a-zA-Z0-9\s\-\,\.\(\)\'×†]*$/';
-			$taxonSearchTerm = $this->getTaxaSearchTerm();
-			if (preg_match($patternTaxonChars, $taxonSearchTerm)==1) {
-				$retStr .= '&taxa=' . $taxonSearchTerm;
-			}
+			$retStr .= '&taxa=' . $this->getTaxaSearchTerm();
 			if($this->taxaArr['usethes']) $retStr .= '&usethes=1';
 			if(is_numeric($this->taxaArr['taxontype'])) {
 				$retStr .= '&taxontype=' . intval($this->taxaArr['taxontype']);
@@ -1154,7 +1174,7 @@ class OccurrenceManager extends OccurrenceTaxaManager {
 		}
 		if(array_key_exists('collector',$_REQUEST)){
 			$collector = $this->cleanInputStr($_REQUEST['collector']);
-			$collector = str_replace('%', '', $collector);
+			//$collector = str_replace('%', '', $collector);
 			if($collector){
 				$str = str_replace(',',';',$collector);
 				$this->searchTermArr['collector'] = $str;

@@ -4,6 +4,7 @@ if(isset($SERVER_ROOT) && $SERVER_ROOT){
 	include_once($SERVER_ROOT.'/classes/OccurrenceMaintenance.php');
 	include_once($SERVER_ROOT.'/classes/ImageShared.php');
 	include_once($SERVER_ROOT . '/classes/GuidManager.php');
+	include_once($SERVER_ROOT . '/classes/Sanitize.php');
 }
 
 class ImageLocalProcessor {
@@ -192,7 +193,7 @@ class ImageLocalProcessor {
 
 			$this->logOrEcho('Starting image processing: '.$sourcePathFrag);
 			if(strtolower(substr($this->collArr[$this->activeCollid]['pmterm'],-4)) == '.csv'){
-				$this->processImageMap($sourcePathFrag);
+				$this->processImageMap();
 			}
 			elseif(substr($this->sourcePathBase,0,4) == 'http'){
 				//http protocol, thus test for a valid page
@@ -258,14 +259,15 @@ class ImageLocalProcessor {
 			$this->imgUrlBase = $GLOBALS['MEDIA_ROOT_URL'];
 		}
 		if(!empty($GLOBALS['MEDIA_DOMAIN'])){
-			//Since imageDomain is set, portal is not central portal thus add portals domain to url base
-			if(substr($this->imgUrlBase,0,7) != 'http://' && substr($this->imgUrlBase,0,8) != 'https://'){
+			// Media Domain settings are applied to image url on the client render side (output).  Do not store media domain info to the DB
+			/**if(substr($this->imgUrlBase,0,7) != 'http://' && substr($this->imgUrlBase,0,8) != 'https://'){
 				$urlPrefix = "http://";
 				if((!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || $_SERVER['SERVER_PORT'] == 443) $urlPrefix = "https://";
 				$urlPrefix .= $_SERVER["SERVER_NAME"];
 				if($_SERVER["SERVER_PORT"] && $_SERVER["SERVER_PORT"] != 80 && $_SERVER['SERVER_PORT'] != 443) $urlPrefix .= ':'.$_SERVER["SERVER_PORT"];
 				$this->imgUrlBase = $urlPrefix.$this->imgUrlBase;
-			}
+			}**/
+			$this->imgUrlBase .= '/';
 		}
 		if($this->imgUrlBase && substr($this->imgUrlBase,-1) != '/' && substr($this->imgUrlBase,-1) != "\\"){
 			$this->imgUrlBase .= '/';
@@ -398,6 +400,7 @@ class ImageLocalProcessor {
 
 	private function processImageMap(){
 		set_time_limit(3600);
+		//The specimen pattern matching term (speckeypattern) is a csv filename that contains an image processing map
 		//Read image map and loop through image names
 		$this->medProcessingCode = 2;
 		$this->tnProcessingCode = 2;
@@ -405,7 +408,14 @@ class ImageLocalProcessor {
 		$this->medSourceSuffix = '';
 		$this->tnSourceSuffix = '';
 		$this->lgSourceSuffix = '';
-		$fh = fopen($this->sourcePathBase.$this->collArr[$this->activeCollid]['pmterm'],'r');
+		$fileName = $this->collArr[$this->activeCollid]['pmterm'];
+		if(preg_match('/^[^a-zA-Z0-9._-]+$/', $fileName)){
+			//Aborts if file name contains anything other than alphanumeric, underscore, dash, or period
+			$this->logOrEcho('ERROR - image map file name is invalid: ' . Sanitize::outString($fileName), 1);
+			return false;
+		}
+
+		$fh = fopen($this->sourcePathBase . $fileName,'r');
 		//Read header
 		$this->setImageTableMap();
 		$headerMap = array();
@@ -1637,7 +1647,6 @@ class ImageLocalProcessor {
 
 			$this->logOrEcho('Populating recordID UUIDs for all records...');
 			$guidManager = new GuidManager($this->conn);
-			$guidManager->setSilent(1);
 			$guidManager->populateGuids();
 			$guidManager->__destruct();
 			$this->logOrEcho('Stats update completed');

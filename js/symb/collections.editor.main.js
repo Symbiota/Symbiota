@@ -129,6 +129,7 @@ $(document).ready(function () {
         $.ajax({
           url: "rpc/getlocality.php",
           data: {
+            collid: document.fullform.collid.value,
             recordedby: $("input[name=recordedby]").val(),
             eventdate: $("input[name=eventdate]").val(),
             locality: request.term,
@@ -162,7 +163,10 @@ $(document).ready(function () {
     source: function (request, response) {
       $.ajax({
         url: "rpc/getlocality.php",
-        data: { locationid: request.term },
+        data: {
+          collid: document.fullform.collid.value, 
+          locationid: request.term,
+        },
         success: function (data) {
           response(data);
         },
@@ -320,27 +324,23 @@ function addIdentifierField(clickedObj) {
   // Hook jquery-ui autocomplete to the newly inserted inputs
 }
 
-function confirmDeleteIdentifier(idKey, occId) {
-    if (confirm(translations.IDENTIFIER_DELETE)) {
-        deleteIdentifier(idKey, occId);
-        return false;
-    }
-    return false;
-}
-
 function deleteIdentifier(identID, occid) {
   if (identID != "") {
-    //alert("rpc/deleteIdentifier.php?identifierID="+identID+"&occid="+occid);
-    $.ajax({
-      type: "POST",
-      url: "rpc/deleteIdentifier.php",
-      dataType: "json",
-      data: { identifierID: identID, occid: occid },
-    }).done(function (response) {
-      if (response == 1) $("#idRow-" + identID).remove();
-      //else alert("Error deleting identifier");
-    });
+    if (confirm(translations.IDENTIFIER_DELETE)) {
+      //alert("rpc/deleteIdentifier.php?identifierID="+identID+"&occid="+occid);
+      $.ajax({
+        type: "POST",
+        url: "rpc/deleteIdentifier.php",
+        dataType: "json",
+        data: { identifierID: identID, occid: occid },
+      }).done(function (response) {
+        if (response.statusCode == 204) $("#idRow-" + identID).remove();
+        else alert("Error deleting identifier");
+      });
+      return false;
+    }
   }
+  return false;
 }
 
 function securityCheck() {

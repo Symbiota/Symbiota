@@ -544,23 +544,59 @@
                 }
             }
         },
-        "/api/v2/installation/status": {
-            "get": {
+        "/api/v2/installation/{identifier}/event": {
+            "post": {
                 "tags": [
                     "Installation"
                 ],
-                "operationId": "/api/v2/installation/status",
-                "responses": {
-                    "200": {
-                        "description": "Returns installation metadata",
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
+                "operationId": "/api/v2/installation/identifier/event",
+                "parameters": [
+                    {
+                        "name": "identifier",
+                        "in": "path",
+                        "description": "Identifier (guid) of the remote installation",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
                         }
                     },
+                    {
+                        "name": "securityKey",
+                        "in": "query",
+                        "description": "Registered security key of remote portal",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "eventCode",
+                        "in": "query",
+                        "description": "Code of event",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "remoteIdentifier",
+                        "in": "query",
+                        "description": "Identifier of remote object (remote PK or GUID)",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Success: Registration of event was successful"
+                    },
                     "400": {
-                        "description": "Error: Bad request. "
+                        "description": "Error: Bad request."
+                    },
+                    "401": {
+                        "description": "Unauthorized"
                     }
                 }
             }
@@ -602,50 +638,22 @@
                     },
                     "400": {
                         "description": "Error: Bad request. Identifier of remote installation is required."
+                    },
+                    "422": {
+                        "description": "Error: Bad request."
                     }
                 }
             }
         },
-        "/api/v2/installation/{identifier}/occurrence": {
+        "/api/v2/installation/status": {
             "get": {
                 "tags": [
                     "Installation"
                 ],
-                "operationId": "/api/v2/installation/identifier/occurrence",
-                "parameters": [
-                    {
-                        "name": "identifier",
-                        "in": "path",
-                        "description": "Identifier of the remote installation",
-                        "required": true,
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    {
-                        "name": "limit",
-                        "in": "query",
-                        "description": "Pagination parameter: maximum number of records per page",
-                        "required": false,
-                        "schema": {
-                            "type": "integer",
-                            "default": 100
-                        }
-                    },
-                    {
-                        "name": "offset",
-                        "in": "query",
-                        "description": "Pagination parameter: page number",
-                        "required": false,
-                        "schema": {
-                            "type": "integer",
-                            "default": 0
-                        }
-                    }
-                ],
+                "operationId": "/api/v2/installation/status",
                 "responses": {
                     "200": {
-                        "description": "Returns list of occurrences associated with an installations",
+                        "description": "Returns installation metadata",
                         "content": {
                             "application/json": {
                                 "schema": {}
@@ -653,7 +661,7 @@
                         }
                     },
                     "400": {
-                        "description": "Error: Bad request. Identifier of remote installation is required."
+                        "description": "Error: Bad request. "
                     }
                 }
             }
@@ -1602,7 +1610,7 @@
                     {
                         "name": "scientificName",
                         "in": "query",
-                        "description": "Scientific Name - binomen only without authorship",
+                        "description": "Scientific Name, without authorship",
                         "required": false,
                         "schema": {
                             "type": "string"
@@ -1618,12 +1626,13 @@
                         }
                     },
                     {
-                        "name": "parentTid",
+                        "name": "includeChildTaxa",
                         "in": "query",
-                        "description": "Primary identifier of parent taxon (aka tid)",
+                        "description": "Setting to true will include occurrences identified to child taxa (accepted values: true/false or 1/0)",
                         "required": false,
                         "schema": {
-                            "type": "integer"
+                            "type": "boolean",
+                            "default": false
                         }
                     },
                     {
@@ -1795,6 +1804,16 @@
                         "required": false,
                         "schema": {
                             "type": "string"
+                        }
+                    },
+                    {
+                        "name": "returnStatistics",
+                        "in": "query",
+                        "description": "If set to true, outputs only specimen and media counts across all collection IDs (aka collid). (accepted values: true/false or 1/0)",
+                        "required": false,
+                        "schema": {
+                            "type": "boolean",
+                            "default": false
                         }
                     },
                     {
@@ -2041,6 +2060,9 @@
                     },
                     "400": {
                         "description": "Error: Bad request. Occurrence identifier is required."
+                    },
+                    "404": {
+                        "description": "Error: Resource not found."
                     }
                 }
             }
@@ -2073,6 +2095,9 @@
                     },
                     "400": {
                         "description": "Error: Bad request. Occurrence identifier is required."
+                    },
+                    "404": {
+                        "description": "Error: Resource not found."
                     }
                 }
             }
@@ -2105,6 +2130,9 @@
                     },
                     "400": {
                         "description": "Error: Bad request. Occurrence identifier is required."
+                    },
+                    "404": {
+                        "description": "Error: Resource not found."
                     }
                 }
             }
@@ -2393,7 +2421,7 @@
                         "required": false,
                         "schema": {
                             "type": "integer",
-                            "default": 1000
+                            "default": 100
                         }
                     },
                     {

@@ -9,10 +9,13 @@ $tid = $_REQUEST['tid'];
 $idQualifier = (isset($_REQUEST['idq'])?$_REQUEST['idq']:'');
 
 $status = '0';
-if($collid && $oldSciname && $tid){
-	$cleanerManager = new TaxonomyCleaner();
-	if($cleanerManager->remapOccurrenceTaxon($collid, $oldSciname, $tid, $idQualifier)){
-		$status = '1';
+
+if($IS_ADMIN || (array_key_exists('CollAdmin', $USER_RIGHTS) && in_array($collid, $USER_RIGHTS['CollAdmin'])) || (array_key_exists('CollEditor', $USER_RIGHTS) && in_array($collid, $USER_RIGHTS['CollEditor']))){
+	if($collid && $oldSciname && $tid){
+		$cleanerManager = new TaxonomyCleaner();
+		if($cleanerManager->remapOccurrenceTaxon($collid, $oldSciname, $tid, $idQualifier)){
+			$status = '1';
+		}
 	}
 }
 echo $status;

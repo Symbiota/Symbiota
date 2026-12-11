@@ -17,6 +17,9 @@ class TaxonomyHarvester extends Manager{
 	private $taxaFieldArr = array();
 	private $langArr = false;
 	private $transactionCount = 0;
+	private $checklistBankKey = 317037;		//COL26.11 XR - https://www.checklistbank.org/dataset/317037/metadata
+	//private $checklistBankKey = 2169;		//NCBI Taxonomy
+	//private $checklistBankKey = 2232;		//The World Checklist of Vascular Plants (WCVP) v16.0
 
 	function __construct() {
 		parent::__construct(null,'write');
@@ -137,7 +140,7 @@ class TaxonomyHarvester extends Manager{
 	 *  				)
 	 *			   )
 	 */
-	private function addChecklistBankTaxon($taxonArr){
+	private function addChecklistBankTaxon($taxonArr, $outputStatus = true){
 		$tid = 0;
 		if(preg_match('/^[A-Z){1}[a-z]+\s{1}\(([A-Z){1}[a-z]+)\)$/', $taxonArr['sciname'], $m)){
 			//Remove Genus from subgeneric name
@@ -145,7 +148,7 @@ class TaxonomyHarvester extends Manager{
 		}
 		$sciName = $taxonArr['sciname'];
 		if($sciName){
-			$url = 'https://api.checklistbank.org/dataset/3/nameusage/search?content=SCIENTIFIC_NAME&q='.str_replace(' ','%20',$sciName).'&offset=0&limit=30';
+			$url = 'https://api.checklistbank.org/dataset/' . $this->checklistBankKey . '/nameusage/search?content=SCIENTIFIC_NAME&sortBy=RELEVANCE&type=EXACT&q='.str_replace(' ','%20',$sciName).'&offset=0&limit=30';
 			//echo $url.'<br/>';
 			$retArr = $this->getContentString($url);
 			if(isset($retArr['str']) && $retArr['str']){
@@ -180,8 +183,8 @@ class TaxonomyHarvester extends Manager{
 						if($this->kingdomName && $taxonKingdom && $this->kingdomName != $taxonKingdom){
 							//Skip if kingdom doesn't match target kingdom
 							unset($rankingArr[$k]);
-							$msg = 'match skipped due to not matching targeted kingdom: '.$this->kingdomName.' (!= '.$taxonKingdom.')';
-							$this->logOrEcho($msg, 2);
+							$msg = 'skipped due to match taxon in different kingdom (' . $taxonKingdom . ')';
+							if($outputStatus) $this->logOrEcho($msg, 2);
 							continue;
 						}
 						if($cbNameUsage['name']['scientificName'] == $sciName) $rankingArr[$k] += 3;
@@ -192,7 +195,7 @@ class TaxonomyHarvester extends Manager{
 						elseif($cbNameUsage['status'] == 'misapplied'){
 							unset($rankingArr[$k]);
 							$msg = 'match skipped due to misapplied status';
-							$this->logOrEcho($msg, 2);
+							if($outputStatus) $this->logOrEcho($msg, 2);
 							continue;
 						}
 						if(!empty($cbNameUsage['name']['authorship'])){
@@ -201,7 +204,7 @@ class TaxonomyHarvester extends Manager{
 								//Skip if name is an illegal homonym
 								unset($rankingArr[$k]);
 								$msg = 'match skipped due to nom. illeg. status';
-								$this->logOrEcho($msg, 2);
+								if($outputStatus) $this->logOrEcho($msg, 2);
 								continue;
 							}
 							//Gets 2 points if author is the same, 1 point if 80% similar
@@ -234,7 +237,7 @@ class TaxonomyHarvester extends Manager{
 						}
 					}
 					//Process selected result
-					$this->logOrEcho('<i>'.$sciName.'</i> found within Catalog of Life',2);
+					if($outputStatus) $this->logOrEcho('<i>'.$sciName.'</i> found within Catalog of Life',2);
 					if(!empty($approvedNameUsageArr[$targetKey])){
 						$tid = $this->addChecklistBankTaxonByResult($approvedNameUsageArr[$targetKey]);
 					}
@@ -251,9 +254,13 @@ class TaxonomyHarvester extends Manager{
 	private function addChecklistBankTaxonById($cbNameUsageArr){
 		$tid = 0;
 		if(isset($cbNameUsageArr['id'])){
-			$url = 'https://api.checklistbank.org/dataset/3/nameusage/' . $cbNameUsageArr['id'];
+			$url = 'https://api.checklistbank.org/dataset/' . $this->checklistBankKey . '/nameusage/' . $cbNameUsageArr['id'];
 			//echo $url.'<br>';
 			$retArr = $this->getContentString($url);
+			if($retArr['code'] && $retArr['code'] == 404){
+				$this->logOrEcho('ERROR: Catalog of Life API services are failing to return nameusage item by ID', 2);
+				return 0;
+			}
 			$content = $retArr['str'];
 			$result = json_decode($content, true);
 			if(!isset($result['code'])){
@@ -274,11 +281,15 @@ class TaxonomyHarvester extends Manager{
 		$taxonArr = array();
 		if($cbNameUsage){
 			$taxonArr = $this->translateChecklistBankNode($cbNameUsage);
+			if($tid = $this->getTid($taxonArr)){
+				//Taxon is already in thesaurus, thus only need to return existing tid
+				return $tid;
+			}
 			if(empty($cbNameUsage['formattedClassification'])){
 				$classArr = $this->getFormattedClassification($cbNameUsage, $taxonArr);
 				if($classArr) $cbNameUsage['formattedClassification'] = $classArr;
 			}
-			if($taxonArr['rankid'] == 190){
+			if(isset($taxonArr['rankid']) && $taxonArr['rankid'] == 190){
 				//Special handling for subgenus taxon ranks
 				if(!strpos($taxonArr['sciname'], ' (') && isset($cbNameUsage['formattedClassification'][180]['sciname'])){
 					$reformattedName = $cbNameUsage['formattedClassification'][180]['sciname'].' ('.$taxonArr['sciname'].')';
@@ -292,11 +303,23 @@ class TaxonomyHarvester extends Manager{
 			if($cbNameUsage['status'] != 'accepted' && isset($cbNameUsage['accepted'])){
 				//Accepted taxon needs to be added first. If name is already in system, the accepted tid will simply be returned
 				$tidAccepted = $this->addChecklistBankTaxonById($cbNameUsage['accepted']);
+				if(!$tidAccepted){
+					$this->logOrEcho('ABORT: Unable to add accepted taxon', 2);
+					return 0;
+				}
 			}
 			//Get parent tid
-			if(isset($taxonArr['rankid']) && $taxonArr['rankid'] == 10) $taxonArr['parent']['tid'] = 'self';
-			else{
-				$directParentTid = 0;
+			$directParentTid = 0;
+			if(isset($taxonArr['rankid']) && $taxonArr['rankid'] == 10){
+				$taxonArr['parent']['tid'] = 'self';
+			}
+			elseif(isset($taxonArr['rankid']) && $taxonArr['rankid'] > 180){
+				//parentId is not consistantly what we consider the parent for taxon above genus rank
+				if($parentArr = $this->getParentArr($taxonArr)){
+					$directParentTid = $this->addChecklistBankTaxon($parentArr, false);
+				}
+			}
+			if(!$directParentTid){
 				if(isset($cbNameUsage['parentId']) && $cbNameUsage['status'] == 'accepted'){
 					$directParentTid = $this->addChecklistBankTaxonById(array('id' => $cbNameUsage['parentId']));
 				}
@@ -308,9 +331,15 @@ class TaxonomyHarvester extends Manager{
 							if(isset($parArr['sciname'])){
 								$parentTid = $this->getTid($parArr);	//Check to see if taxon is already in system
 								if(!$parentTid){
-									if(isset($parArr['id'])) $parentTid = $this->addChecklistBankTaxonById($parArr);
+									if(isset($parArr['id'])){
+										$parentTid = $this->addChecklistBankTaxonById($parArr);
+										if(!$parentTid){
+											$this->logOrEcho('ABORT: Unable to add parent taxon', 2);
+											return 0;
+										}
+									}
 									else{
-										$parentTid = $this->addChecklistBankTaxon($parArr);
+										$parentTid = $this->addChecklistBankTaxon($parArr, false);
 									}
 								}
 								if($parentTid){
@@ -322,7 +351,7 @@ class TaxonomyHarvester extends Manager{
 					}
 					else{
 						if($parentArr = $this->getParentArr($taxonArr)){
-							$directParentTid = $this->addChecklistBankTaxon($parentArr);
+							$directParentTid = $this->addChecklistBankTaxon($parentArr, false);
 							if(!$directParentTid){
 								//Bad return from ChecklistBank, thus our only option is to add linked to a more distant parent
 								if($this->defaultFamilyTid) $directParentTid = $this->defaultFamilyTid;
@@ -411,7 +440,7 @@ class TaxonomyHarvester extends Manager{
 				if(!$taxonNode) continue;
 				if(isset($taxonNode['rankid']) && isset($subjectTaxonArr['rankid'])){
 					if($taxonNode['rankid'] < $subjectTaxonArr['rankid']){
-						if($taxonNode['rankid'] >= 180 && $taxonNode['unitname1'] != $subjectTaxonArr['unitname1']){
+						if($taxonNode['rankid'] >= 180 && !empty($subjectTaxonArr['unitname1']) && $taxonNode['unitname1'] != $subjectTaxonArr['unitname1']){
 							$taxonNode['unitname1'] = $subjectTaxonArr['unitname1'];
 							if($taxonNode['rankid'] == 220) $taxonNode['unitname2'] = $subjectTaxonArr['unitname2'];
 							$taxonNode['sciname'] = trim($taxonNode['unitname1'].(isset($taxonNode['unitname2'])?' '.$taxonNode['unitname2']:''));
@@ -439,7 +468,7 @@ class TaxonomyHarvester extends Manager{
 	}
 
 	private function harvestChecklistBankClassification($taxonUsageID){
-		$url = 'https://api.checklistbank.org/dataset/3/taxon/'.$taxonUsageID.'/classification';
+		$url = 'https://api.checklistbank.org/dataset/' . $this->checklistBankKey . '/taxon/'.$taxonUsageID.'/classification';
 		$retArr = $this->getContentString($url);
 		$content = $retArr['str'];
 		$resultArr = json_decode($content,true);
@@ -460,7 +489,9 @@ class TaxonomyHarvester extends Manager{
 		if(!empty($cbNameUsage['formattedClassification'])){
 			$classArr = $cbNameUsage['formattedClassification'];
 			foreach($classArr as $classNode){
-				if(strtolower($classNode['rank']) == $parentRank) return $classNode['name'];
+				if(!empty($classNode['rank']) && !empty($classNode['name'])){
+					if(strtolower($classNode['rank']) == $parentRank) return $classNode['name'];
+				}
 			}
 		}
 		return '';
@@ -474,7 +505,7 @@ class TaxonomyHarvester extends Manager{
 			return false;
 		}
 		$datasetKey = 3;
-		$url = 'https://api.checklistbank.org/dataset/' . $datasetKey . '/nameusage/search?content=SCIENTIFIC_NAME&q=' . urlencode($nodeSciname) . '&offset=0&limit=100';
+		$url = 'https://api.checklistbank.org/dataset/' . $this->checklistBankKey . '/nameusage/search?content=SCIENTIFIC_NAME&q=' . urlencode($nodeSciname) . '&offset=0&limit=100';
 		//echo '<div>API link: <a href="'.$url.'" target="_blank">'.$url.'</a></div>';
 		$contentArr = $this->getContentString($url);
 		$content = $contentArr['str'];
@@ -499,7 +530,7 @@ class TaxonomyHarvester extends Manager{
 				if($classArr) $cbNameUsage['formattedClassification'] = $classArr;
 				$taxonKingdom = $this->getChecklistBankParent($cbNameUsage, 'Kingdom');
 				if($this->kingdomName && $this->kingdomName != $taxonKingdom){
-					$retArr[$nameUsageID]['error'] = '<a href="https://api.checklistbank.org/dataset/' . $datasetKey . '/nameusage/' . $nameUsageID . '" target="_blank">' . $name . '</a> skipped, wrong kingdom: ' . $this->kingdomName . ' (!= ' . $taxonKingdom . ')';
+					$retArr[$nameUsageID]['error'] = '<a href="https://api.checklistbank.org/dataset/' . $this->checklistBankKey . '/nameusage/' . $nameUsageID . '" target="_blank">' . $name . '</a> skipped, wrong kingdom: ' . $this->kingdomName . ' (!= ' . $taxonKingdom . ')';
 					continue;
 				}
 				$retArr[$nameUsageID]['label'] = $cbNameUsage['labelHtml'];
@@ -508,7 +539,7 @@ class TaxonomyHarvester extends Manager{
 				$retArr[$nameUsageID]['status'] = $cbNameUsage['status'];
 				if($cbNameUsage['status'] == 'accepted'){
 					$retArr[$nameUsageID]['isPreferred'] = true;
-					$retArr[$nameUsageID]['apiUrl'] = 'https://api.checklistbank.org/dataset/' . $datasetKey . '/tree/' . $nameUsageID . '/children?&extinct=false';
+					$retArr[$nameUsageID]['apiUrl'] = 'https://api.checklistbank.org/dataset/' . $this->checklistBankKey . '/tree/' . $nameUsageID . '/children?&extinct=false';
 				}
 				else $retArr[$nameUsageID]['isPreferred'] = false;
 			}
@@ -542,7 +573,7 @@ class TaxonomyHarvester extends Manager{
 	}
 
 	private function addColChildern($id, $datasetKey, $nodeSciname, $parentTid, $rankLimit){
-		$url = 'https://api.checklistbank.org/dataset/'.$datasetKey.'/tree/'.$id.'/children?&extinct=false';
+		$url = 'https://api.checklistbank.org/dataset/' . $this->checklistBankKey . '/tree/' . $id . '/children?&extinct=false';
 		//echo '<div>API link: <a href="'.$url.'" target="_blank">'.$url.'</a></div>';
 		$contentArr = $this->getContentString($url);
 		if(isset($contentArr['str'])){
@@ -1219,10 +1250,22 @@ class TaxonomyHarvester extends Manager{
 			$rs->free();
 		}
 		if($loadTaxon){
+			//Add taxon record, if necessary
 			if(!$newTid){
 				if(isset($taxonArr['source']) && strlen($taxonArr['source']) > $this->taxaFieldArr['source']['size']){
 					$taxonArr['source'] = substr($taxonArr['source'],0,$this->taxaFieldArr['source']['size']);
 				}
+				/*
+				if(empty($taxonArr['rankid'])){
+					//Taxon is a non-standard rank, thus assign parent rank +1
+					//If parent rank is non-standard and approaching the next standard unit rank, then keep at same rank as parent
+					if($rankID = $this->getTaxonRankID($parentTid)){
+						if($rankID % 10 < 9) $rankID += 1;
+						$taxonArr['rankid'] = $rankID;
+
+					}
+				}
+				*/
 				$sqlInsert = 'INSERT INTO taxa(sciname, unitind1, unitname1, unitind2, unitname2, unitind3, unitname3, author, rankid, source, modifiedUid) '.
 					'VALUES("'.$this->cleanInStr($taxonArr['sciname']).'",'.
 					(isset($taxonArr['unitind1']) && $taxonArr['unitind1']?'"'.$this->cleanInStr($taxonArr['unitind1']).'"':'NULL').',"'.
@@ -1256,12 +1299,10 @@ class TaxonomyHarvester extends Manager{
 						//$parentTid = $this->processSciname($taxonArr['parent']['sciname']);
 					}
 				}
-
 				if(!$parentTid){
 					$this->logOrEcho('ERROR loading '.$taxonArr['sciname'].': unable to get parentTid',1);
 					return false;
 				}
-
 				//Establish acceptance
 				if(!$tidAccepted) $tidAccepted = $newTid;
 				$sqlInsert2 = 'INSERT INTO taxstatus(tid, tidAccepted, taxAuthId, parentTid, family, UnacceptabilityReason, modifiedUid)
@@ -1414,6 +1455,7 @@ class TaxonomyHarvester extends Manager{
 	}
 
 	private function getParentArr($taxonArr){
+		//Function manually determines parent from taxon, when possible
 		if(!is_array($taxonArr)) return;
 		$parArr = array();
 		if($taxonArr['sciname']){
@@ -1468,7 +1510,7 @@ class TaxonomyHarvester extends Manager{
 			$unitname1 = $this->cleanInStr(array_shift($unitArr));
 			if(strlen($unitname1) == 1) $unitname1 = $this->cleanInStr(array_shift($unitArr));
 			$unitname2 = $this->cleanInStr(array_shift($unitArr));
-			if(strlen($unitname2) == 1) $unitname2 = $this->cleanInStr(array_shift($unitArr));
+			if($unitname2 && strlen($unitname2) == 1) $unitname2 = $this->cleanInStr(array_shift($unitArr));
 			$infraEpithetArr = array();
 			foreach($unitArr as $str){
 				if(!in_array($str, $infraArr)){
@@ -1687,6 +1729,19 @@ class TaxonomyHarvester extends Manager{
 		}
 		$rs->free();
 		return $retArr;
+	}
+
+	private function getTaxonRankID($tid){
+		$rankID = 0;
+		$sql = 'SELECT rankid FROM taxa WHERE tid = ?';
+		if($stmt = $this->conn->prepare($sql)){
+			$stmt->bind_param('i', $tid);
+			$stmt->execute();
+			$stmt->bind_result($rankID);
+			$stmt->fetch();
+			$stmt->close();
+		}
+		return $rankID;
 	}
 
 	//Setters and getters

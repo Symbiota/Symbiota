@@ -353,7 +353,7 @@ class SpecUploadBase extends SpecUpload{
 			'errorradius'=>'coordinateuncertaintyradius','publicpositionalaccuracy'=>'coordinateuncertaintyinmeters','errorradiusunits'=>'coordinateuncertaintyunits','errorradiusunit'=>'coordinateuncertaintyunits',
 			'datum'=>'geodeticdatum','utmzone'=>'utmzoning','township'=>'trstownship','range'=>'trsrange','section'=>'trssection','georeferencingsource'=>'georeferencesources','georefremarks'=>'georeferenceremarks',
 			'elevationmeters'=>'minimumelevationinmeters','minelevationm'=>'minimumelevationinmeters','maxelevationm'=>'maximumelevationinmeters','verbatimelev'=>'verbatimelevation',
-			'field:associatedspecies'=>'associatedtaxa','associatedspecies'=>'associatedtaxa','assoctaxa'=>'associatedtaxa','specimennotes'=>'occurrenceremarks','notes'=>'occurrenceremarks',
+			'field:associatedspecies'=>'associatedtaxa','associatedspecies'=>'associatedtaxa','assoctaxa'=>'associatedtaxa','specimennotes'=>'occurrenceremarks','notes'=>'occurrenceremarks', 'remarks'=>'occurrenceRemarks',
 			'generalnotes'=>'occurrenceremarks','plantdescription'=>'verbatimattributes','description'=>'verbatimattributes','specimendescription'=>'verbatimattributes',
 			'phenology'=>'reproductivecondition','field:habitat'=>'habitat','habitatdescription'=>'habitat','sitedeschabitat'=>'habitat','captivecultivated'=>'cultivationstatus',
 			'ometid'=>'exsiccatiidentifier','exsiccataeidentifier'=>'exsiccatiidentifier','exsnumber'=>'exsiccatinumber','exsiccataenumber'=>'exsiccatinumber',
@@ -378,7 +378,7 @@ class SpecUploadBase extends SpecUpload{
 			foreach($msArr as $term){
 				$term = strtolower($term);
 				$baseTerm = substr($term,15);
-				if($baseTerm != 'individualcount' && $baseTerm != 'disposition' && $baseTerm != 'catalognumber') $translationMap[$baseTerm] = $term;
+				if($baseTerm != 'individualcount' && $baseTerm != 'disposition' && $baseTerm != 'catalognumber' && $baseTerm != 'remarks') $translationMap[$baseTerm] = $term;
 			}
 		}
 		if($mode == 'ident'){
@@ -654,34 +654,40 @@ class SpecUploadBase extends SpecUpload{
 		$this->outputMsg('<li>Data cleaning:</li>');
 		$this->outputMsg('<li style="margin-left:10px;">Cleaning event dates...</li>');
 
-		$sql = 'UPDATE uploadspectemp u '.
-			'SET u.year = YEAR(u.eventDate) '.
-			'WHERE (u.collid IN('.$this->collId.')) AND (u.eventDate IS NOT NULL) AND (u.year IS NULL)';
+		//only populate year for possible legal dates and when year of start date does not equal year of end date
+		$sql = 'UPDATE uploadspectemp
+			SET year = YEAR(eventDate)
+			WHERE (collid IN('.$this->collId.')) AND (year IS NULL) AND (eventDate IS NOT NULL) AND (eventDate2 IS NULL OR YEAR(eventDate) = YEAR(eventDate2))
+			AND eventDate BETWEEN "1400-01-01" AND NOW()';
 		$this->conn->query($sql);
 
-		$sql = 'UPDATE uploadspectemp u '.
-			'SET u.month = MONTH(u.eventDate) '.
-			'WHERE (u.collid IN('.$this->collId.')) AND (u.month IS NULL) AND (u.eventDate IS NOT NULL)';
+		$sql = 'UPDATE uploadspectemp
+			SET month = MONTH(eventDate)
+			WHERE (collid IN('.$this->collId.')) AND (month IS NULL) AND (eventDate IS NOT NULL) AND (eventDate2 IS NULL OR EXTRACT(YEAR_MONTH FROM eventDate) = EXTRACT(YEAR_MONTH FROM eventDate2))
+			AND eventDate BETWEEN "1400-01-01" AND NOW()';
 		$this->conn->query($sql);
 
-		$sql = 'UPDATE uploadspectemp u '.
-			'SET u.day = DAY(u.eventDate) '.
-			'WHERE u.collid IN('.$this->collId.') AND u.day IS NULL AND u.eventDate IS NOT NULL';
+		$sql = 'UPDATE uploadspectemp
+			SET day = DAY(eventDate)
+			WHERE collid IN('.$this->collId.') AND day IS NULL AND eventDate IS NOT NULL AND (eventDate2 IS NULL OR eventDate = eventDate2)
+			AND eventDate BETWEEN "1400-01-01" AND NOW()';
 		$this->conn->query($sql);
 
-		$sql = 'UPDATE uploadspectemp u '.
-			'SET u.startDayOfYear = DAYOFYEAR(u.eventDate) '.
-			'WHERE u.collid IN('.$this->collId.') AND u.startDayOfYear IS NULL AND u.eventDate IS NOT NULL';
+		$sql = 'UPDATE uploadspectemp
+			SET startDayOfYear = DAYOFYEAR(eventDate)
+			WHERE collid IN('.$this->collId.') AND startDayOfYear IS NULL AND eventDate IS NOT NULL
+			AND eventDate BETWEEN "1400-01-01" AND NOW()';
 		$this->conn->query($sql);
 
-		$sql = 'UPDATE uploadspectemp u '.
-			'SET u.endDayOfYear = DAYOFYEAR(u.eventDate2) '.
-			'WHERE u.collid IN('.$this->collId.') AND u.endDayOfYear IS NULL AND u.eventDate2 IS NOT NULL';
+		$sql = 'UPDATE uploadspectemp
+			SET endDayOfYear = DAYOFYEAR(eventDate2)
+			WHERE collid IN('.$this->collId.') AND endDayOfYear IS NULL AND eventDate2 IS NOT NULL
+			AND eventDate BETWEEN "1400-01-01" AND NOW()';
 		$this->conn->query($sql);
 
-		$sql = 'UPDATE IGNORE uploadspectemp u
-			SET u.eventDate = CONCAT_WS("-",LPAD(u.year,4,"19"),IFNULL(LPAD(u.month,2,"0"),"00"),IFNULL(LPAD(u.day,2,"0"),"00"))
-			WHERE (u.eventDate IS NULL) AND (u.year > 1300) AND (u.year <= '.date('Y').') AND (collid IN('.$this->collId.'))';
+		$sql = 'UPDATE IGNORE uploadspectemp
+			SET eventDate = CONCAT_WS("-",LPAD(year,4,"19"),IFNULL(LPAD(month,2,"0"),"00"),IFNULL(LPAD(day,2,"0"),"00"))
+			WHERE (eventDate IS NULL) AND (year BETWEEN 1300 AND ' . date('Y') . ') AND (collid IN('.$this->collId.'))';
 		$this->conn->query($sql);
 
 		$this->outputMsg('<li style="margin-left:10px;">Cleaning country and state/province ...</li>');
@@ -742,7 +748,10 @@ class SpecUploadBase extends SpecUpload{
 		$sql = 'UPDATE uploadspectemp SET family = sciname WHERE (family IS NULL) AND (sciname LIKE "%aceae" OR sciname LIKE "%idae")';
 		$this->conn->query($sql);
 
-		$sql = 'UPDATE uploadspectemp SET sciname = family WHERE (family IS NOT NULL) AND (sciname IS NULL) ';
+		$sql = 'UPDATE uploadspectemp SET sciname = TRIM(CONCAT_WS(" ", genus, specificEpithet, taxonRank, infraSpecificEpithet)) WHERE sciname IS NULL AND genus IS NOT NULL';
+		$this->conn->query($sql);
+
+		$sql = 'UPDATE uploadspectemp SET sciname = family WHERE sciname IS NULL AND family IS NOT NULL';
 		$this->conn->query($sql);
 
 		#Updating records with null author
@@ -1861,7 +1870,6 @@ class SpecUploadBase extends SpecUpload{
 
 		$this->outputMsg('<li style="margin-left:10px;">Populating recordID UUIDs for all records... </li>');
 		$guidManager = new GuidManager();
-		$guidManager->setSilent(1);
 		$guidManager->populateGuids($this->collId);
 
 		if($this->imageTransferCount){
@@ -1925,18 +1933,13 @@ class SpecUploadBase extends SpecUpload{
 			}
 
 			//Add the paleo fields
-			if (!empty($paleoArr))
-				$this->buildPaleoFields($recMap, $paleoArr);
-			try {
-				$this->buildMaterialSampleJSON($recMap);
-			} catch (Exception $e){
-				$this->outputMsg('<li>Error JSON encoding material sample data for record #'.$this->transferCount.'</li>');
-				$this->outputMsg('<li style="margin-left:10px;">Error: '.$e->getMessage().'</li>');
-			}
+			if (!empty($paleoArr)) $this->buildPaleoFields($recMap, $paleoArr);
 
-			$sqlFragments = $this->getSqlFragments($recMap,$this->occurFieldMap);
+			$this->buildMaterialSampleJSON($recMap);
+
+			$sqlFragments = $this->getSqlFragments($recMap, $this->occurFieldMap);
 			if($sqlFragments){
-				$sql = 'INSERT INTO uploadspectemp(collid'.$sqlFragments['fieldstr'].') VALUES('.$this->collId.$sqlFragments['valuestr'].')';
+				$sql = 'INSERT INTO uploadspectemp(`collid`,' . $sqlFragments['fieldstr'] . ') VALUES(' . $this->collId . ',' . $sqlFragments['valuestr'] . ')';
 				try {
 					if($this->conn->query($sql)){
 						$this->transferCount++;
@@ -1948,16 +1951,15 @@ class SpecUploadBase extends SpecUpload{
 					else{
 						$sql = Encoding::fixUTF8($sql);
 						if(!$this->conn->query($sql)){
-							$this->outputMsg('<li>FAILED adding record #'.$this->transferCount.'</li>');
+							$this->outputMsg('<li>FAILED adding record #' . ($this->transferCount+1) . '</li>');
 							$this->outputMsg('<li style="margin-left:10px;">Error: '.$this->conn->error.'</li>');
-							$this->outputMsg('<li style="margin:0px 0px 10px 10px;">SQL: '.$sql.'</li>');
 						}
 					}
 				}
 				catch(mysqli_sql_exception $e){
-					$this->outputMsg('<li>FAILED adding record #' . $this->transferCount . ' Error: ' . $e->getMessage() . '</li>');
+					$this->outputMsg('<li>FAILED adding record #' . ($this->transferCount+1) . '</li>');
+					$this->outputMsg('<li style="margin-left:10px;">Error: ' . $e->getMessage() . '</li>');
 				}
-
 				if($this->uploadType == $this->FILEUPLOAD || $this->uploadType == $this->SKELETAL){
 					if(isset($recMap['othercatalognumbers']) && $recMap['othercatalognumbers']) {
 						$parsedCatalogNumbers = self::parseOtherCatalogNumbers($recMap['othercatalognumbers']);
@@ -2100,15 +2102,20 @@ class SpecUploadBase extends SpecUpload{
 			$msTermArr = $this->getMaterialSampleTerms();
 			$msArr = array();
 			foreach($msTermArr as $fieldName){
+				$fieldName = strtolower($fieldName);
 				if(isset($recMap[$fieldName])){
 					if($recMap[$fieldName] !== '') $msArr[substr($fieldName,15)] = $recMap[$fieldName];
 					unset($recMap[$fieldName]);
 				}
 			}
 			if($msArr){
-				$recMap['materialSampleJSON'] = json_encode($msArr);
-				if(json_last_error() !== JSON_ERROR_NONE){
-					throw new Exception("JSON encoding error: ".json_last_error_msg());
+				if($materialSampleJSON = json_encode($msArr)){
+					$recMap['materialSampleJSON'] = $materialSampleJSON;
+				}
+				else{
+					if(json_last_error() !== JSON_ERROR_NONE){
+						throw new Exception("JSON encoding error: ".json_last_error_msg());
+					}
 				}
 			}
 		}
@@ -2132,7 +2139,7 @@ class SpecUploadBase extends SpecUpload{
 				if(!isset($recMap['dateidentified'])) $recMap['dateidentified'] = '';
 				$sqlFragments = $this->getSqlFragments($recMap, $this->identFieldMap);
 				if($sqlFragments){
-					$sql = 'INSERT INTO uploaddetermtemp(collid'.$sqlFragments['fieldstr'].') VALUES('.$this->collId.$sqlFragments['valuestr'].')';
+					$sql = 'INSERT INTO uploaddetermtemp(`collid`,' . $sqlFragments['fieldstr'] . ') VALUES(' . $this->collId . ',' . $sqlFragments['valuestr'] . ')';
 					//echo '<div>SQL: '.$sql.'</div>'; exit;
 					if($this->conn->query($sql)){
 						$this->identTransferCount++;
@@ -2169,7 +2176,7 @@ class SpecUploadBase extends SpecUpload{
 				return false;
 			}
 
-			$file = Media::parseFileName($testUrl);
+			$file = UploadUtil::parseFileName($testUrl);
 
 			$parsed_mime = false;
 			// If provided format is not supported try to parse it from filename.
@@ -2244,9 +2251,9 @@ class SpecUploadBase extends SpecUpload{
 					$recMap['sourceidentifier'] = $m[1];
 				}
 			}
-			$sqlFragments = $this->getSqlFragments($recMap,$this->imageFieldMap);
+			$sqlFragments = $this->getSqlFragments($recMap, $this->imageFieldMap);
 			if($sqlFragments){
-				$sql = 'INSERT INTO uploadimagetemp(collid'.$sqlFragments['fieldstr'].') VALUES('.$this->collId.$sqlFragments['valuestr'].')';
+				$sql = 'INSERT INTO uploadimagetemp(`collid`,' . $sqlFragments['fieldstr'] . ') VALUES(' . $this->collId . ',' . $sqlFragments['valuestr'] . ')';
 				if($this->conn->query($sql)){
 					$this->imageTransferCount++;
 					$repInt = 1000;
@@ -2264,11 +2271,11 @@ class SpecUploadBase extends SpecUpload{
 
 	private function getSqlFragments($recMap,$fieldMap){
 		$hasValue = false;
-		$sqlFields = '';
-		$sqlValues = '';
+		$sqlFields = array();
+		$sqlValues = array();
 		foreach($recMap as $symbField => $valueStr){
 			if(substr($symbField,0,8) != 'unmapped' && $symbField != 'collid'){
-				$sqlFields .= ','.$symbField;
+				$sqlFields[] = '`' . $symbField . '`';
 				$valueStr = $this->encodeString($valueStr);
 				$valueStr = $this->cleanInStr($valueStr ?? '');
 				$valueStr = $this->removeEmoji($valueStr);
@@ -2288,18 +2295,18 @@ class SpecUploadBase extends SpecUpload{
 					case "numeric":
 						if(is_numeric($valueStr)){
 							if($symbField == 'coordinateuncertaintyinmeters' && $valueStr < 0) $valueStr = abs($valueStr);
-							$sqlValues .= ",".$valueStr;
+							$sqlValues[] = $valueStr;
 						}
-						elseif(is_numeric(str_replace(',',"",$valueStr))){
-							$sqlValues .= ",".str_replace(',',"",$valueStr);
+						elseif(is_numeric(str_replace(',', '', $valueStr))){
+							$sqlValues[] = str_replace(',', '', $valueStr);
 						}
 						else{
-							$sqlValues .= ",NULL";
+							$sqlValues[] = 'NULL';
 						}
 						break;
 					case "decimal":
-						if(strpos($valueStr,',')){
-							$sqlValues = str_replace(',','',$valueStr);
+						if(strpos($valueStr, ',')){
+							$sqlValues[] = str_replace(',', '', $valueStr);
 						}
 						if($valueStr && $size && strpos($size,',') !== false){
 							$tok = explode(',',$size);
@@ -2328,19 +2335,19 @@ class SpecUploadBase extends SpecUpload{
 							}
 						}
 						if(is_numeric($valueStr)){
-							$sqlValues .= ",".$valueStr;
+							$sqlValues[] = $valueStr;
 						}
 						else{
-							$sqlValues .= ",NULL";
+							$sqlValues[] = 'NULL';
 						}
 						break;
 					case "date":
 						$dateStr = OccurrenceUtil::formatDate($valueStr);
 						if($dateStr){
-							$sqlValues .= ',"'.$dateStr.'"';
+							$sqlValues[] = '"' . $dateStr . '"';
 						}
 						else{
-							$sqlValues .= ",NULL";
+							$sqlValues[] = 'NULL';
 						}
 						break;
 					default:	//string
@@ -2351,19 +2358,19 @@ class SpecUploadBase extends SpecUpload{
 							$valueStr = rtrim($valueStr,"\\");
 						}
 						if($valueStr){
-							$sqlValues .= ',"'.$valueStr.'"';
+							$sqlValues[] = '"' . $valueStr . '"';
 						}
 						elseif($symbField == 'identifiedby' || $symbField == 'dateidentified'){
-							$sqlValues .= ',""';
+							$sqlValues[] = '""';
 						}
 						else{
-							$sqlValues .= ",NULL";
+							$sqlValues[] = 'NULL';
 						}
 				}
 			}
 		}
 		if(!$hasValue) return false;
-		return array('fieldstr' => $sqlFields,'valuestr' => $sqlValues);
+		return array('fieldstr' => implode(',', $sqlFields), 'valuestr' => implode(',', $sqlValues));
 	}
 
 	public function getTransferCount(){

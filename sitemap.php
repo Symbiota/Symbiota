@@ -24,7 +24,7 @@ if(!$schemaVersion){
 	include_once($SERVER_ROOT.'/includes/head.php');
 	include_once($SERVER_ROOT.'/includes/googleanalytics.php');
 	?>
-	<link href="<?= $CSS_BASE_PATH ?>/symbiota/sitemap.css" type="text/css" rel="stylesheet">
+	<link href="<?= $CSS_BASE_PATH ?>/symbiota/sitemap.css?ver=1" type="text/css" rel="stylesheet">
 	<script type="text/javascript" src="js/symb/shared.js"></script>
 	<style>
 		.nested-li {
@@ -61,7 +61,7 @@ if(!$schemaVersion){
 				<li><?= $LANG['DATA_PUBLISHING'] ?></li>
 				<li class="nested-li"><a href="collections/datasets/rsshandler.php" target="_blank"><?= $LANG['COLLECTIONS_RSS'] ?></a></li>
 				<li class="nested-li"><a href="collections/datasets/datapublisher.php"><?= $LANG['DARWINCORE'] ?></a> - <?= $LANG['PUBDATA'] ?></li>
-				<li style="margin-left:15px;"><a href="<?= $CLIENT_ROOT ?>/content/dwca/rss.xml" target="_blank"><?= $LANG['RSS'] ?></a></li>
+				<li class="nested-li"><a href="<?= $CLIENT_ROOT ?>/content/dwca/rss.xml" target="_blank"><?= $LANG['RSS'] ?></a></li>
 				<li><a href="collections/misc/protectedspecies.php"><?= $LANG['PROTECTED_SPECIES'] ?></a> - <?= $LANG['LISTOFTAXA'] ?></li>
 			</ul>
 			<div id="imglib">
@@ -78,6 +78,7 @@ if(!$schemaVersion){
 				<h2><?= $LANG['ADDITIONAL_RESOURCES'] ?></h2>
 			</div>
 			<ul>
+				<li><a href="<?= $CLIENT_ROOT ?>/geothesaurus/index.php"><?= $LANG['GEOTHESAURUS'] ?></a></li>
 				<?php
 				if($smManager->hasGlossary()){
 					?>
@@ -148,69 +149,9 @@ if(!$schemaVersion){
 				if($SYMB_UID){
 					if($IS_ADMIN){
 						?>
-						<h2 class="subheader">
-							<span>
-								<?= $LANG['ADMIN'] ?>
-							</span>
-						</h2>
-						<ul>
-							<li>
-								<a href="profile/usermanagement.php"><?= $LANG['USERPERM'] ?></a>
-							</li>
-						<?php // TODO: Identification Editor features need to be reviewed and refactored
-						/*
-							<li>
-								<a href="profile/usertaxonomymanager.php"><?= $LANG['TAXINTER'] ?></a>
-							</li>
-						*/
-						?>
-							<li>
-								<a href="<?= $CLIENT_ROOT ?>/collections/misc/collmetadata.php">
-									<?= $LANG['CREATENEWCOLL'] ?>
-								</a>
-							</li>
-							<li>
-								<a href="<?= $CLIENT_ROOT ?>/geothesaurus/index.php">
-									<?= $LANG['GEOTHESAURUS']  ?>
-								</a>
-							</li>
-							<!--
-							<li>
-								<a href="<?= $CLIENT_ROOT ?>/collections/cleaning/coordinatevalidator.php">
-									<?= $LANG['COORDVALIDATOR'] ?>
-								</a>
-							</li>
-							-->
-							<li>
-								<a href="<?= $CLIENT_ROOT ?>/imagelib/admin/thumbnailbuilder.php">
-									<?= $LANG['THUMBNAIL_BUILDER'] ?>
-								</a>
-							</li>
-							<li>
-								<a href="<?= $CLIENT_ROOT ?>/collections/admin/guidmapper.php">
-									<?= $LANG['GUIDMAP'] ?>
-								</a>
-							</li>
-							<li>
-								<a href="<?= $CLIENT_ROOT ?>/collections/specprocessor/salix/salixhandler.php">
-									<?= $LANG['SALIX'] ?>
-								</a>
-							</li>
-							<li>
-								<a href="<?= $CLIENT_ROOT ?>/glossary/index.php">
-									<?= $LANG['GLOSSARY']  ?>
-								</a>
-							</li>
-							<li>
-								<a href="collections/map/staticmaphandler.php"><?= $LANG['MANAGE_TAXON_THUMBNAILS'] ?></a>
-							</li>
-							<li>
-								<a href="<?= $CLIENT_ROOT ?>/admin/othercatalog.php">
-									<?= $LANG['OTHER_CAT_TRANSFER'] ?>
-								</a>
-							</li>
-						</ul>
+						<h2 class="subheader"><span><?= $LANG['ADMIN_MENU']; ?></span></h2>
 						<?php
+						include('profile/adminmenu.php');
 					}
 					if($KEY_MOD_IS_ACTIVE || array_key_exists("KeyAdmin",$USER_RIGHTS)){
 						echo '<h2 class="subheader"><span>' . $LANG['IDKEYS'] . '<span></h2>';
@@ -418,82 +359,32 @@ if(!$schemaVersion){
 						</span>
 					</h2>
 					<p class="description">
-						<?= $LANG['PARA1'] ?>
+						<?= $LANG['COLLECTION_DESCRIPTION'] ?>
+						<a href="https://docs.symbiota.org/Collector_Observer_Guide/" target="_blank"><?= $LANG['SYMBDOCU'] ?></a>.
 					</p>
-					<h3 class="subheader">
-						<span>
-							<?= $LANG['COLLLIST'] ?>
-						</span>
-					</h3>
 					<div>
-						<ul>
 						<?php
+						$collTypeArr = array('Preserved Specimens','Fossil Specimens','Observations','General Observations');
 						$collArr = $smManager->getCollectionList();
-						if(isset($collArr['s'])){
-							foreach($collArr['s'] as $k => $cArr){
-								echo '<li>';
-								echo '<a href="' . $CLIENT_ROOT . '/collections/misc/collprofiles.php?collid=' . $k . '&emode=1">';
-								echo $cArr['name'];
-								echo '</a>';
-								echo '</li>';
+						if($collArr){
+							foreach($collTypeArr as $collTypeStr){
+								if(isset($collArr[$collTypeStr])){
+									$headerStr = $collTypeStr;
+									$langKey = str_replace(' ', '_', strtoupper($headerStr));
+									if(isset($LANG[$langKey])) $headerStr = $LANG[$langKey];
+									echo '<h3 class="subheader"><span>' . $headerStr . '</span></h3>';
+									echo '<ul>';
+									foreach($collArr[$collTypeStr] as $collid => $collName){
+										echo '<li><a href="' . $CLIENT_ROOT . '/collections/misc/collprofiles.php?collid=' . $collid . '&emode=1" >' .$collName. '</a></li>';
+									}
+									echo '</ul>';
+								}
 							}
 						}
 						else{
-							echo "<li>".$LANG['NOEDITCOLL']."</li>";
+							echo '<li>' . $LANG['NOEDITCOLL'] . '</li>';
 						}
 						?>
-						</ul>
-					</div>
-
-					<h2 class="subheader">
-						<span>
-							<?= $LANG['OBSERV'] ?>
-						</span>
-					</h2>
-					<p class="description">
-						<?= $LANG['PARA2'] ?>
-						<a href="https://docs.symbiota.org/Collector_Observer_Guide/" target="_blank"><?= $LANG['SYMBDOCU'] ?></a> <?= $LANG['FORMOREINFO'] ?>.
-					<p class="description">
-					<h3 class="subheader">
-						<span>
-							<?= $LANG['OIVS'] ?>
-						</span>
-					</h3>
-					<div>
-						<ul>
-							<?php
-							$obsManagementStr = '';
-							if(isset($collArr['o'])){
-								foreach($collArr['o'] as $k => $oArr){
-									?>
-									<li>
-										<a href="collections/editor/observationsubmit.php?collid=<?= $k ?>">
-											<?= $oArr['name'] ?>
-										</a>
-									</li>
-									<?php
-									if($oArr['isadmin']) $obsManagementStr .= '<li><a href="collections/misc/collprofiles.php?collid=' . $k . '&emode=1">' . htmlspecialchars($oArr['name'], ENT_COMPAT | ENT_HTML401 | ENT_SUBSTITUTE) . "</a></li>\n";
-								}
-							}
-							else{
-								echo '<li>' . $LANG['NOOBSPROJ'] . '</li>';
-							}
-							?>
-						</ul>
-						<?php
-						if($obsManagementStr){
-							?>
-							<h3 class="subheader">
-								<span>
-									<?= $LANG['OPM'] ?>
-								</span>
-							</h3>
-							<ul>
-								<?= $obsManagementStr ?>
-							</ul>
-						<?php
-						}
-					?>
 					</div>
 					<?php
 				}
@@ -503,7 +394,9 @@ if(!$schemaVersion){
 			?>
 			</section>
 			<div id="symbiotaschema">
-				<img style="height:1.85rem" src="https://img.shields.io/badge/Symbiota-v<?= $CODE_VERSION ?>-blue.svg" alt="a blue badge depicting Symbiota software version" />
+				<a href="https://github.com/Symbiota/Symbiota/releases/tag/v<?= $CODE_VERSION ?>" target="_blank">
+					<img style="height:1.85rem" src="https://img.shields.io/badge/Symbiota-v<?= $CODE_VERSION ?>-blue.svg" alt="a blue badge depicting Symbiota software version" />
+				</a>
 				<img style="height:1.85rem" src="https://img.shields.io/badge/Schema-v<?= $schemaVersion ?>-blue.svg" alt="a blue badge depicting Symbiota database schema version" />
 			</div>
 		</div>
