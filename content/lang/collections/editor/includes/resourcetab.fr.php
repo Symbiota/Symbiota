@@ -51,6 +51,11 @@ $LANG['DEL_RES'] = 'Supprimer Ressource';
 $LANG['NO_CHECKLISTS'] = "Aucun lien entre les bons de vérification et les listes de contrôle n'a été établi";
 $LANG['NO_GENETIC_RESOURCES'] = 'Aucun lien génétique n’a été établi';
 $LANG['OPENS_NEW_TAB'] = ' (s\'ouvre dans un nouvel onglet)';
+$LANG['REFERENCES'] = 'Références';
+$LANG['NO_REFS'] = "Aucune référence n'a été liée";
+$LANG['ADD_REFS'] = 'Ajouter un lien à la référence';
+$LANG['SEL_REFS'] = 'Sélectionner une référence';
+$LANG['REM_REF'] = 'Supprimer ce lien de référence ?';
 
 include_once($SERVER_ROOT.'/content/lang/collections/associations.fr.php');
 ?>

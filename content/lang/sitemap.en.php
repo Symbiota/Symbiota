@@ -100,4 +100,6 @@ $LANG['DATASETS'] = 'Datasets';
 $LANG['ALLPUBDAT'] = 'All Publicly Viewable Datasets';
 $LANG['DATMANPAG'] = 'Dataset Management Page';
 $LANG['DATA_AUTHORIZED_TO_EDIT'] = 'datasets you are authorized to edit';
+$LANG['REFERENCES'] = 'References';
+$LANG['ALLPUBREF'] = 'All References';
 ?>

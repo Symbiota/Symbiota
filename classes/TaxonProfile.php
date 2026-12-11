@@ -676,6 +676,39 @@ class TaxonProfile extends Manager {
 		return $retArr;
 	}
 
+	public function getReferenceLinkArr(){
+		$retArr = array();
+		if($this->tid){
+
+			$sql = 'SELECT r.refid, r.bibliographicCitation, r.url
+				FROM referencetaxalink t
+				LEFT JOIN referenceobject r
+					ON t.refid = r.refid
+				WHERE t.tid = ?
+				ORDER BY r.bibliographicCitation';
+
+			$stmt = $this->conn->prepare($sql);
+
+			if(!$stmt){
+				$this->errorMessage = 'Database error: ' . $this->conn->error;
+				return $retArr;
+			}
+
+			$stmt->bind_param('i', $this->tid);
+			$stmt->execute();
+
+			$result = $stmt->get_result();
+
+			while($r = $result->fetch_object()){
+				$retArr[$r->refid]['bibliographicCitation'] = $r->bibliographicCitation;
+				$retArr[$r->refid]['url'] = $r->url;
+			}
+
+			$stmt->close();
+			return $retArr;
+		}
+	}
+
 	//Set children data for taxon higher than species level
 	public function getSppArray($page, $taxaLimit, $pid, $clid){
 		if(!$this->sppArray && $this->tid){

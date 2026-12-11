@@ -390,6 +390,24 @@ if($SYMB_UID){
 				}
 				else $statusStr = $LANG['ERROR_ADDING_GEN'] . ': ' . $occManager->getErrorStr();
 			}
+			elseif($action == 'addReference'){
+				$refid = filter_var($_POST['refid'] ?? null, FILTER_SANITIZE_NUMBER_INT);
+				if($occManager->addReferenceLink($occId, $refid)){
+					$statusStr = $LANG['REF_ADD_SUCCESS'] ?? 'Reference added successfully';
+				}
+				else{
+					$statusStr = ($LANG['REF_ADD_ERROR'] ?? 'Error adding reference') . ": " . $occManager->getErrorStr();
+				}
+			}
+			elseif($action == 'deleteReferenceLink'){
+				$refid = filter_var($_POST['refid'] ?? null, FILTER_SANITIZE_NUMBER_INT);
+				if($occManager->deleteReferenceLink($occId, $refid)){
+					$statusStr = $LANG['REF_DEL_SUCCESS'] ?? 'Reference deleted successfully';
+				}
+				else{
+					$statusStr = ($LANG['REF_DEL_ERROR'] ?? 'Error deleting reference') . ": " . $occManager->getErrorStr();
+				}
+			}
 		}
 	}
 

@@ -22,6 +22,8 @@ $defaultRelationshipArr = $occManager->getRelationshipArr();
 $resourceRelationshipArr = $occManager->getResourceRelationshipArr();
 
 $genticArr = $occManager->getGeneticArr();
+$referenceArr = $occManager->getReferenceArr();
+$allRefsArr = $occManager->getAllReferences();
 
 $dupManager = new OccurrenceDuplicate();
 $dupClusterArr = $dupManager->getClusterArr($occid);
@@ -219,6 +221,18 @@ $dupClusterArr = $dupManager->getClusterArr($occid);
 			f.submit();
 		}
 	}
+
+	$(document).ready(function () {
+		$("#refsearch").autocomplete({
+			source: "includes/reference_suggest.php",
+			minLength: 3,
+			select: function(event, ui){
+				$("#refsearch").val(ui.item.label);
+				$("#refid").val(ui.item.refid);
+				return false;
+			}
+		});
+	});
 
 </script>
 <style type="text/css">
@@ -768,6 +782,71 @@ $dupClusterArr = $dupManager->getClusterArr($occid);
 					</fieldset>
 				</div>
 				<?php
+			}
+			?>
+		</div>
+	</fieldset>
+</div>
+<div id="referencediv">
+	<fieldset>
+		<legend><?php echo $LANG['REFERENCES']; ?></legend>
+		<?php if(!$referenceArr){
+			echo '<div>' . $LANG['NO_REFS'] .'</div>';
+		} ?>
+		<div style="float:right; display:<?php echo ($referenceArr?'block':'none'); ?>;">
+			<a href="#" onclick="toggle('refadddiv');return false;" title="<?php echo $LANG['ADD_REFS']; ?>" ><img class="icon-img" src="../../images/add.png"></a>
+		</div>
+		<div id="refadddiv" style="display:<?php echo ($referenceArr?'none':'block'); ?>;">
+			<fieldset>
+				<legend><b><?php echo $LANG['ADD_REFS']; ?></b></legend>
+				<form name="addrefform" method="post" action="occurrenceeditor.php">
+					<div style="margin:2px;">
+						<label for="ref-resourcename"><?php echo $LANG['NAME']; ?>:</label><br/>
+							<input type="text" id="refsearch" style="width:300px;" placeholder="Search references...">
+							<input type="hidden" name="refid" id="refid">
+					</div>
+					<div style="margin:2px;">
+						<input name="submitaction" type="hidden" value="addReference" />
+						<input name="tabtarget" type="hidden" value="4" />
+						<button name="subbut" type="submit" class="button">
+							<?php echo $LANG['ADD_REFS']; ?>
+						</button>
+						<input name="occid" type="hidden" value="<?php echo $occid; ?>" />
+					</div>
+				</form>
+			</fieldset>
+		</div>
+		<div style="clear:both;">
+			<?php
+			foreach($referenceArr as $refId => $rArr){
+
+				echo '<div style="margin:15px;">';
+
+				echo '<div style="font-weight:bold;margin-bottom:5px;">';
+				echo $rArr['display'];
+				echo '</div>';
+
+				echo '<div style="display:inline-flex; align-items:center; gap:6px;">';
+
+				echo '<a href="' . $CLIENT_ROOT . '/references/refdetails.php?refid=' . htmlspecialchars($refId, ENT_QUOTES) . '">
+						<img class="icon-img" src="../../images/edit.png" style="width:14px;">
+					</a>';
+
+				echo '<form method="post" action="occurrenceeditor.php" style="margin:0;">
+					<input type="hidden" name="refid" value="'.htmlspecialchars($refId, ENT_QUOTES).'">
+					<input type="hidden" name="occid" value="'.htmlspecialchars($occid, ENT_QUOTES).'">
+					<input type="hidden" name="submitaction" value="deleteReferenceLink">
+
+					<button type="submit"
+						style="border:none;background:none;padding:0;cursor:pointer;"
+						onclick="return confirm(\''.htmlspecialchars($LANG['REM_REF'] ?? 'Remove this reference link?', ENT_QUOTES).'\')">
+						<img src="../../images/del.png" style="width:14px;">
+					</button>
+				</form>';
+
+				echo '</div>';
+
+				echo '</div>';
 			}
 			?>
 		</div>

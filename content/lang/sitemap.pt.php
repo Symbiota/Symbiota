@@ -100,4 +100,6 @@ $LANG['DATASETS'] = 'Conjuntos de dados';
 $LANG['ALLPUBDAT'] = 'Todos os Conjuntos de Dados Visíveis Publicamente';
 $LANG['DATMANPAG'] = 'Página de Gerenciamento de Conjunto de Dados';
 $LANG['DATA_AUTHORIZED_TO_EDIT'] = 'conjuntos de dados yo você está autorizado a editar';
+$LANG['REFERENCES'] = 'Referências';
+$LANG['ALLPUBREF'] = 'Todas as referências';
 ?>

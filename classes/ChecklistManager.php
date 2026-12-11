@@ -796,6 +796,35 @@ class ChecklistManager extends Manager{
 			}
 		}
 		return $voucherCnt;
+  }
+
+  // Associated References
+	public function getReferences(){
+		$sql = 'SELECT r.refid, r.bibliographicCitation,r.url
+				FROM referenceobject r
+				INNER JOIN referencechecklistlink l ON r.refid = l.refid
+				WHERE (l.clid = ?)
+				ORDER BY r.bibliographicCitation';
+		$results = [];
+
+		if($stmt = $this->conn->prepare($sql)){
+			$stmt->bind_param('i', $this->clid);
+			$stmt->execute();
+
+			if($rs = $stmt->get_result()){
+				while($r = $rs->fetch_object()){
+					$results[$r->refid] = [
+						'display' => $r->bibliographicCitation,
+						'url' => $r->url
+					];
+				}
+				$rs->free();
+			}
+
+			$stmt->close();
+		}
+
+		return $results;
 	}
 
 	//Setters and getters
