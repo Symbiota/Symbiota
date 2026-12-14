@@ -28,9 +28,6 @@ INSERT INTO referenceobject_new ( refid, title, creator, date, source, bibliogra
 ALTER TABLE referenceauthorlink
   DROP FOREIGN KEY FK_refauthlink_refid;
 
-ALTER TABLE referencechklsttaxalink
-  DROP FOREIGN KEY FK_refchktaxalink_ref;
-
 ALTER TABLE referencecollectionlink
   DROP FOREIGN KEY FK_refcollectionlink_refid;
 
@@ -58,9 +55,6 @@ RENAME TABLE
 ALTER TABLE referenceauthorlink
   ADD CONSTRAINT FK_refauthlink_refid FOREIGN KEY (refid) REFERENCES referenceobject(refid) ON DELETE CASCADE ON UPDATE CASCADE;
 
-ALTER TABLE referencechklsttaxalink
-  ADD CONSTRAINT FK_refchktaxalink_ref FOREIGN KEY (refid) REFERENCES referenceobject(refid) ON DELETE CASCADE ON UPDATE CASCADE;
-
 ALTER TABLE referencecollectionlink
   ADD CONSTRAINT FK_refcollectionlink_refid FOREIGN KEY (refid) REFERENCES referenceobject(refid) ON DELETE CASCADE ON UPDATE CASCADE;
 
@@ -81,3 +75,36 @@ ALTER TABLE referencedatasetlink
 
 
 #DROP TABLE referenceobject_old;
+
+
+ALTER TABLE `referencechklsttaxalink` 
+  DROP FOREIGN KEY `FK_refchktaxalink_ref`,
+  DROP FOREIGN KEY `FK_refchktaxalink_clidtid`,
+  DROP INDEX `FK_refchktaxalink_clidtid_idx`,
+  DROP PRIMARY KEY;
+
+ALTER TABLE `referencechklsttaxalink` 
+  ADD COLUMN `clTaxaID` INT NULL AFTER `refid`;
+
+UPDATE referencechklsttaxalink r INNER JOIN fmchklsttaxalink c ON r.tid = c.tid AND r.clid = c.clid
+  SET clTaxaID = c.clTaxaID; 
+
+ALTER TABLE ``.`referencechklsttaxalink` 
+  CHANGE COLUMN `clTaxaID` `clTaxaID` INT(11) UNSIGNED NOT NULL ,
+  CHANGE COLUMN `clid` `clid` INT(10) UNSIGNED NULL ,
+  CHANGE COLUMN `tid` `tid` INT(10) UNSIGNED NULL ,
+  ADD PRIMARY KEY (`clTaxaID`, `refid`);
+
+ALTER TABLE `symblichen`.`referencechklsttaxalink` 
+  ADD INDEX `FK_refchktaxalink_cltaxaid_idx` (`clTaxaID`),
+  ADD INDEX `FK_refchktaxalink_refid_idx` (`refid`);
+
+ALTER TABLE referencechklsttaxalink
+  ADD CONSTRAINT FK_refchktaxalink_ref FOREIGN KEY (refid) REFERENCES referenceobject(refid) ON DELETE CASCADE ON UPDATE CASCADE;
+
+ALTER TABLE `referencechklsttaxalink` 
+  ADD CONSTRAINT `FK_refchktaxalink_clTaxaID` FOREIGN KEY (`clTaxaID`) REFERENCES `fmchklsttaxalink` (`clTaxaID`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+
+
+
