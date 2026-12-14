@@ -23,7 +23,6 @@ $resourceRelationshipArr = $occManager->getResourceRelationshipArr();
 
 $genticArr = $occManager->getGeneticArr();
 $referenceArr = $occManager->getReferenceArr();
-$allRefsArr = $occManager->getAllReferences();
 
 $dupManager = new OccurrenceDuplicate();
 $dupClusterArr = $dupManager->getClusterArr($occid);
@@ -219,6 +218,13 @@ $dupClusterArr = $dupManager->getClusterArr($occid);
 	function checkDeleteAssociation(f){
 		if(confirm("<?php echo $LANG['DELETE_ASSOC']; ?>")){
 			f.submit();
+		}
+	}
+
+	function validateAddRefForm(f){
+		if(f.refid.value == ''){
+			alert("<?= $LANG['SELECT_REF_ITEM'] ?>");
+			return false;
 		}
 	}
 
@@ -799,15 +805,15 @@ $dupClusterArr = $dupManager->getClusterArr($occid);
 		<div id="refadddiv" style="display:<?php echo ($referenceArr?'none':'block'); ?>;">
 			<fieldset>
 				<legend><b><?php echo $LANG['ADD_REFS']; ?></b></legend>
-				<form name="addrefform" method="post" action="occurrenceeditor.php">
+				<form name="addrefform" method="post" action="occurrenceeditor.php" onsubmit="return validateAddRefForm(this)">
 					<div style="margin:2px;">
 						<label for="ref-resourcename"><?php echo $LANG['NAME']; ?>:</label><br/>
-							<input type="text" id="refsearch" style="width:300px;" placeholder="Search references...">
+							<input type="text" id="refsearch" style="width:300px;" placeholder="Search references..." required>
 							<input type="hidden" name="refid" id="refid">
 					</div>
 					<div style="margin:2px;">
 						<input name="submitaction" type="hidden" value="addReference" />
-						<input name="tabtarget" type="hidden" value="4" />
+						<input name="tabtarget" type="hidden" value="3">
 						<button name="subbut" type="submit" class="button">
 							<?php echo $LANG['ADD_REFS']; ?>
 						</button>
@@ -822,20 +828,21 @@ $dupClusterArr = $dupManager->getClusterArr($occid);
 
 				echo '<div style="margin:15px;">';
 
-				echo '<div style="font-weight:bold;margin-bottom:5px;">';
+				echo '<div style="margin-bottom:5px;">';
 				echo $rArr['display'];
-				echo '</div>';
 
-				echo '<div style="display:inline-flex; align-items:center; gap:6px;">';
+				echo '<div style="display:inline-flex; align-items:center; gap:6px; margin-left: 10px">';
 
-				echo '<a href="' . $CLIENT_ROOT . '/references/refdetails.php?refid=' . htmlspecialchars($refId, ENT_QUOTES) . '">
-						<img class="icon-img" src="../../images/edit.png" style="width:14px;">
-					</a>';
-
+				if($IS_ADMIN){
+					echo '<a href="' . $CLIENT_ROOT . '/references/refdetails.php?refid=' . htmlspecialchars($refId, ENT_QUOTES) . '">
+							<img class="icon-img" src="../../images/edit.png" style="width:14px;">
+						</a>';
+				}
 				echo '<form method="post" action="occurrenceeditor.php" style="margin:0;">
 					<input type="hidden" name="refid" value="'.htmlspecialchars($refId, ENT_QUOTES).'">
 					<input type="hidden" name="occid" value="'.htmlspecialchars($occid, ENT_QUOTES).'">
 					<input type="hidden" name="submitaction" value="deleteReferenceLink">
+					<input name="tabtarget" type="hidden" value="3">
 
 					<button type="submit"
 						style="border:none;background:none;padding:0;cursor:pointer;"
@@ -843,6 +850,8 @@ $dupClusterArr = $dupManager->getClusterArr($occid);
 						<img src="../../images/del.png" style="width:14px;">
 					</button>
 				</form>';
+
+				echo '</div>';
 
 				echo '</div>';
 
