@@ -53,7 +53,7 @@ $(function(){
 
     $("#checklist_search").autocomplete({
         source: function(request, response){
-            $.getJSON("resource_suggest.php", {
+            $.getJSON("rpc/resourcesuggest.php", {
                 type: "checklist",
                 term: request.term
             }, response);
@@ -71,7 +71,7 @@ $(function(){
 
 	$("#dataset_search").autocomplete({
         source: function(request, response){
-            $.getJSON("resource_suggest.php", {
+            $.getJSON("rpc/resourcesuggest.php", {
                 type: "dataset",
                 term: request.term
             }, response);
@@ -89,7 +89,7 @@ $(function(){
 
 	$("#collection_search").autocomplete({
         source: function(request, response){
-            $.getJSON("resource_suggest.php", {
+            $.getJSON("rpc/resourcesuggest.php", {
                 type: "collection",
                 term: request.term
             }, response);

@@ -224,7 +224,7 @@ $dupClusterArr = $dupManager->getClusterArr($occid);
 
 	$(document).ready(function () {
 		$("#refsearch").autocomplete({
-			source: "includes/reference_suggest.php",
+			source: "rpc/referencesuggest.php",
 			minLength: 3,
 			select: function(event, ui){
 				$("#refsearch").val(ui.item.label);
