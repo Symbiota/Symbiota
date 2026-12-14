@@ -39,7 +39,8 @@ class RpcReference extends RpcBase{
 
 		$sql = 'SELECT ' .$idCol . ', ' . $nameCol . ' FROM ' . $table . ' WHERE ' . $nameCol . ' LIKE ? ORDER BY ' . $nameCol . ' LIMIT 20';
 		if($stmt = $this->conn->prepare($sql)){
-			$stmt->bind_param('s', "%{$term}%");
+			$queryTermv = "%{$term}%";
+			$stmt->bind_param('s', $queryTermv);
 			$stmt->execute();
 			$res = $stmt->get_result();
 			while($row = $res->fetch_assoc()){
@@ -61,7 +62,8 @@ class RpcReference extends RpcBase{
 	        ORDER BY bibliographicCitation
 	        LIMIT 20';
 		if($stmt = $this->conn->prepare($sql)){
-			$stmt->bind_param('s', "%{$term}%");
+			$queryTermv = "%{$term}%";
+			$stmt->bind_param('s', $queryTermv);
 			$stmt->execute();
 			$res = $stmt->get_result();
 			while ($row = $res->fetch_assoc()) {

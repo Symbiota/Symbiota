@@ -168,9 +168,8 @@ class ReferenceManager{
 	public function getRefChecklistArr($refid){
 		$retArr = array();
 
-		$sql = 'SELECT l.clid, a.Name
-			FROM referencechecklistlink AS l
-			LEFT JOIN fmchecklists AS a ON l.clid = a.CLID
+		$sql = 'SELECT a.clid, a.Name
+			FROM referencechecklistlink l INNER JOIN fmchecklists a ON l.clid = a.clid
 			WHERE l.refid = ?
 			ORDER BY a.Name';
 
@@ -196,10 +195,9 @@ class ReferenceManager{
 	public function getPublicRefChecklistArr($refid){
 		$retArr = array();
 
-		$sql = 'SELECT l.clid, a.Name
-			FROM referencechecklistlink AS l
-			LEFT JOIN fmchecklists AS a ON l.clid = a.CLID
-			WHERE access = ? AND l.refid = ?
+		$sql = 'SELECT a.clid, a.Name
+			FROM referencechecklistlink l INNER JOIN fmchecklists a ON l.clid = a.clid
+			WHERE a.access = ? AND l.refid = ?
 			ORDER BY a.Name';
 
 		if($stmt = $this->conn->prepare($sql)){
@@ -227,8 +225,7 @@ class ReferenceManager{
 		$retArr = array();
 
 		$sql = 'SELECT l.datasetid, a.name
-			FROM referencedatasetlink AS l
-			LEFT JOIN omoccurdatasets AS a ON l.datasetid = a.datasetID
+			FROM referencedatasetlink l INNER JOIN omoccurdatasets a ON l.datasetid = a.datasetID
 			WHERE l.refid = ?
 			ORDER BY a.name';
 
@@ -255,9 +252,8 @@ class ReferenceManager{
 		$retArr = array();
 
 		$sql = 'SELECT l.datasetid, a.name
-			FROM referencedatasetlink AS l
-			LEFT JOIN omoccurdatasets AS a ON l.datasetid = a.datasetID
-			WHERE isPublic = ? AND l.refid = ?
+			FROM referencedatasetlink l INNER JOIN omoccurdatasets a ON l.datasetid = a.datasetID
+			WHERE a.isPublic = ? AND l.refid = ?
 			ORDER BY a.name';
 
 		if($stmt = $this->conn->prepare($sql)){
@@ -282,10 +278,10 @@ class ReferenceManager{
 
 	public function getRefCollArr($refid){
 		$retArr = array();
-		$sql = 'SELECT l.collid, a.collectionName '.
-			'FROM referencecollectionlink AS l LEFT JOIN omcollections AS a ON l.collid = a.collID '.
-			'WHERE l.refid = ? '.
-			'ORDER BY a.collectionName';
+		$sql = 'SELECT a.collid, a.collectionName
+			FROM referencecollectionlink l INNER JOIN omcollections a ON l.collid = a.collid
+			WHERE l.refid = ?
+			ORDER BY a.collectionName';
 
 		$stmt = $this->conn->prepare($sql);
         if (!$stmt) {
@@ -308,7 +304,8 @@ class ReferenceManager{
 	public function getRefOccArr($refid){
 		$retArr = array();
 		$sql = 'SELECT c.collectionCode, a.catalogNumber, a.sciname, a.recordedBy, a.eventDate, l.occid
-			FROM referenceoccurlink AS l LEFT JOIN omoccurrences AS a ON l.occid = a.occid LEFT JOIN omcollections AS c ON a.collid = c.collid
+			FROM referenceoccurlink l INNER JOIN omoccurrences a ON l.occid = a.occid
+			INNER JOIN omcollections c ON a.collid = c.collid
 			WHERE l.refid = ?';
 
         $stmt = $this->conn->prepare($sql);
@@ -332,10 +329,10 @@ class ReferenceManager{
 
 	public function getRefTaxaArr($refid){
 		$retArr = array();
-		$sql = 'SELECT l.tid, a.SciName '.
-			'FROM referencetaxalink AS l LEFT JOIN taxa AS a ON l.tid = a.TID '.
-			'WHERE l.refid = ? '.
-			'ORDER BY a.SciName';
+		$sql = 'SELECT a.tid, a.SciName
+			FROM referencetaxalink l INNER JOIN taxa a ON l.tid = a.TID
+			WHERE l.refid = ?
+			ORDER BY a.SciName';
         $stmt = $this->conn->prepare($sql);
         if (!$stmt) {
             $this->errorMessage = "Database error: " . $this->conn->error;
@@ -549,7 +546,7 @@ class ReferenceManager{
 
 		if($refid) {
 
-			$sql = 'SELECT 
+			$sql = 'SELECT
 						refid,
 						bibliographicCitation,
 						creator,
@@ -689,49 +686,43 @@ class ReferenceManager{
 		if(!$method || !in_array($method, array('allid','catnum','other'))){
 			$method = 'allid';
 		}
-		$sql = 'SELECT DISTINCT o.occid FROM omoccurrences o ';
-		$params = array();
-		$types = '';
-
-		if($method == 'allid' || $method == 'other'){
-			$sql .= 'LEFT JOIN omoccuridentifiers i ON o.occid = i.occid ';
-		}
-
-		$where = array();
-
-		if($method == 'allid' || $method == 'other'){
-			$where[] = 'o.othercatalognumbers = ?';
-			$types .= 's';
-			$params[] = $catNum;
-
-			$where[] = 'i.identifierValue = ?';
-			$types .= 's';
-			$params[] = $catNum;
-		}
 
 		if($method == 'allid' || $method == 'catnum'){
-			$where[] = 'o.catalognumber = ?';
-			$types .= 's';
-			$params[] = $catNum;
+			//Query omoccurrences table
+			$sql = 'SELECT occid FROM omoccurrences WHERE catalogNumber = ? ';
+			$params = array($catNum);
+			$types = 's';
+			if($method == 'allid'){
+				$sql .= 'OR occurrenceID = ? OR recordID = ?';
+				$params[] = $catNum;
+				$params[] = $catNum;
+				$types .= 'ss';
+			}
+			if($stmt = $this->conn->prepare($sql)){
+				$stmt->bind_param($types, ...$params);
+				$stmt->execute();
+				$result = $stmt->get_result();
+				while($r = $result->fetch_object()){
+					$occArr[] = $r->occid;
+				}
+				$stmt->close();
+			}
 		}
 
-		if(!empty($where)){
-			$sql .= 'WHERE (' . implode(' OR ', $where) . ')';
-			$stmt = $this->conn->prepare($sql);
-
-			if(!$stmt){
-				$this->errorMessage = 'Database error: ' . $this->conn->error;
-				return $occArr;
-			}
-			if(!empty($params)){
+		if($method == 'allid' || $method == 'other'){
+			//Query omoccuridentifiers table
+			$sql = 'SELECT occid FROM omoccuridentifiers WHERE identifierValue = ? ';
+			$params = array($catNum);
+			$types = 's';
+			if($stmt = $this->conn->prepare($sql)){
 				$stmt->bind_param($types, ...$params);
+				$stmt->execute();
+				$result = $stmt->get_result();
+				while($r = $result->fetch_object()){
+					$occArr[] = $r->occid;
+				}
+				$stmt->close();
 			}
-			$stmt->execute();
-			$result = $stmt->get_result();
-			while($r = $result->fetch_object()){
-				$occArr[] = $r->occid;
-			}
-			$stmt->close();
 		}
 
 		return $occArr;
@@ -797,7 +788,6 @@ class ReferenceManager{
 			} catch (\Throwable  $e) {
 				error_log('ERROR fetching count for dataset: ' . $refid);
 			}
-			$recordCount = 1;
 			while ($r = $result->fetch_object()) {
 				if ($r->catalognumber) $retArr[$r->occid]['catnum'] = $r->catalognumber;
 				elseif ($r->occurrenceid) $retArr[$r->occid]['catnum'] = $r->occurrenceid;
@@ -816,36 +806,9 @@ class ReferenceManager{
 		return $retArr;
 	}
 
-		//Get and set functions
+	//Get and set functions
 	public function getrefid(){
 		return $this->refid;
-	}
-
-	private function cleanOutStr($str){
-		$newStr = str_replace('"',"&quot;",$str);
-		$newStr = str_replace("'","&apos;",$newStr);
-		//$newStr = $this->conn->real_escape_string($newStr);
-		return $newStr;
-	}
-
-	private function cleanInStr($str){
-		$newStr = trim($str);
-		$newStr = preg_replace('/\s\s+/', ' ',$newStr);
-		$newStr = $this->conn->real_escape_string($newStr);
-		return $newStr;
-	}
-
-	private function cleanTxtStr($str){
-		if($str){
-			$newStr = trim($str);
-			$newStr = preg_replace('/\s\s+/', ' ',$newStr);
-			$newStr = $this->conn->real_escape_string($newStr);
-			$newStr = '"'.$newStr.'"';
-		}
-		else{
-			$newStr = 'NULL';
-		}
-		return $newStr;
 	}
 }
 ?>
