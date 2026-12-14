@@ -7,9 +7,7 @@ include_once($SERVER_ROOT . '/classes/utilities/Sanitize.php');
 header("Content-Type: text/html; charset=".$CHARSET);
 if(!$SYMB_UID) header('Location: ../profile/index.php?refurl=../references/index.php?'.htmlspecialchars($_SERVER['QUERY_STRING'], ENT_QUOTES));
 
-Language::load([
-	'references/index'
-]);
+Language::load('references/index');
 
 $refId = array_key_exists('refid', $_REQUEST) ? Sanitize::int($_REQUEST['refid']) : 0;
 $formSubmit = array_key_exists('formsubmit', $_POST) ? $_POST['formsubmit'] : '';
@@ -53,7 +51,7 @@ $page = min($page, $totalPages);
 $offset = ($page - 1) * $perPage;
 
 $refArr = array_slice($refArr, $offset, $perPage, true);
-
+Sanitize::out($refArr);
 ?>
 <!DOCTYPE HTML>
 <html lang="<?php echo $LANG_TAG ?>">
@@ -188,15 +186,15 @@ $refArr = array_slice($refArr, $offset, $perPage, true);
 	include($SERVER_ROOT.'/includes/header.php');
 	?>
 	<div class="navpath">
-		<a href="../index.php"><?= htmlspecialchars($LANG['HOME'] ?? 'Home'); ?></a> &gt;&gt;
-		<a href="index.php"><b><?= htmlspecialchars($LANG['REFERENCES'] ?? 'References'); ?></b></a>
+		<a href="../index.php"><?= $LANG['HOME'] ?></a> &gt;&gt;
+		<a href="index.php"><b><?= $LANG['REFERENCES']  ?></b></a>
 	</div>
 	<div role="main" id="innertext" class="inner-search" style="max-width:1400px;">
-		<h1 class="page-heading"><?= htmlspecialchars($LANG['REFERENCES'] ?? 'References'); ?></h1>
+		<h1 class="page-heading"><?= $LANG['REFERENCES'] ?></h1>
 
 		<?php if($statusStr){ ?>
 			<div class="status-msg">
-				<?= htmlspecialchars($statusStr); ?>
+				<?= Sanitize::outString($statusStr) ?>
 			</div>
 		<?php } ?>
 
@@ -207,11 +205,8 @@ $refArr = array_slice($refArr, $offset, $perPage, true);
 						<ul class="reference-list">
 							<?php foreach($refArr as $refId => $recArr) { ?>
 								<li class="reference-item">
-									<a href="publicref.php?refid=<?= (int)$refId; ?>">
-										<?= htmlspecialchars(
-											$recArr["bibliographicCitation"],
-											ENT_COMPAT | ENT_HTML401 | ENT_SUBSTITUTE
-										); ?>
+									<a href="publicref.php?refid=<?= (int)$refId ?>" target="_blank">
+										<?= $recArr["bibliographicCitation"] ?>
 									</a>
 								</li>
 							<?php }; ?>
@@ -242,11 +237,11 @@ $refArr = array_slice($refArr, $offset, $perPage, true);
 						<?php } ?>
 					<?php } elseif(($formSubmit == 'Search References') && !$refExist) { ?>
 						<div class="empty-state">
-							<?= htmlspecialchars($LANG['NO_REF_MATCH'] ?? 'There were no references matching your criteria.'); ?>
+							<?= $LANG['NO_REF_MATCH'] ?>
 						</div>
 					<?php } else { ?>
 						<div class="empty-state">
-							<?= htmlspecialchars($LANG['NO_REF_EXIST'] ?? 'There are currently no references in the database.'); ?>
+							<?= $LANG['NO_REF_EXIST'] ?>
 						</div>
 					<?php }; ?>
 				</div>
@@ -257,21 +252,22 @@ $refArr = array_slice($refArr, $offset, $perPage, true);
 				<div class="reference-panel">
 					<form name="filterrefform" action="index.php" method="post">
 						<h2 style="margin-top:0;">
-							<?= htmlspecialchars($LANG['FILTER_LIST'] ?? 'Filter List'); ?>
+							<?= $LANG['FILTER_LIST'] ?>
 						</h2>
 						<div class="input-text-container">
 							<label for="searchcitation" class="input-text--outlined">
 								<span class="screen-reader-only">
-									<?= htmlspecialchars($LANG['CITATION'] ?? 'Citation'); ?>
+									<?= $LANG['CITATION'] ?>
 								</span>
 								<input
 									type="text"
 									name="searchcitation"
 									id="searchcitation"
-									value="<?=($formSubmit == 'Search References') ? htmlspecialchars($_POST['searchcitation'] ?? '') : ''?>"
+									value="<?=($formSubmit == 'Search References') ? Sanitize::outString($_POST['searchcitation'] ?? '') : ''?>"
+									required
 								/>
 								<span class="inset-input-label">
-									<?= htmlspecialchars($LANG['CITATION'] ?? 'Citation'); ?>
+									<?= $LANG['CITATION'] ?>
 								</span>
 							</label>
 						</div>
@@ -282,7 +278,7 @@ $refArr = array_slice($refArr, $offset, $perPage, true);
 							value="Search References"
 							style="width:100%;margin-top:1rem;"
 						>
-							<?= htmlspecialchars($LANG['FILTER_LIST'] ?? 'Filter List'); ?>
+							<?= $LANG['FILTER_LIST'] ?>
 						</button>
 					</form>
 				</div>
@@ -290,7 +286,7 @@ $refArr = array_slice($refArr, $offset, $perPage, true);
 					<div class="reference-panel" style="margin-top:1rem;">
 						<a href="refdetails.php" class="sidebar-button-link">
 							<button type="button" class="inner-search button">
-								<?= htmlspecialchars($LANG['CREATE_NEW_REF'] ?? 'Create New Reference'); ?>
+								<?= $LANG['CREATE_NEW_REF'] ?>
 							</button>
 						</a>
 					</div>
