@@ -1,7 +1,4 @@
 $(document).ready(function() {
-	if(!navigator.cookieEnabled){
-		alert("Your browser cookies are disabled. To be able to login and access your profile, they must be enabled for this domain.");
-	}
 
 	$('#tabs').tabs({
 		active: getTabFromHash(),
@@ -41,15 +38,6 @@ $(document).ready(function() {
 		dom: 'frtip',
 		className: 'compact'
 	});
-	
-	
-
-	$("#taxa").on("autocompleteselect", function(event, ui) {
-            $("#taxa_targetid").val(ui.item.id);
-    });
-});
-
-$(function(){
 
     $("#checklist_search").autocomplete({
         source: function(request, response){
@@ -114,57 +102,136 @@ function selectAll(source) {
 	});
 }
 
+function fetchDOI(){
+	const doi = document.getElementById("doiInput").value.trim();
 
-function toggle(target){
-	var objDiv = document.getElementById(target);
-	if(objDiv){
-		if(objDiv.style.display=="none"){
-			objDiv.style.display = "block";
-		}
-		else{
-			objDiv.style.display = "none";
-		}
+	if(!doi){
+		alert("Enter a DOI");
+		return;
 	}
-	else{
-	  	var divs = document.getElementsByTagName("div");
-	  	for (var h = 0; h < divs.length; h++) {
-	  	var divObj = divs[h];
-			if(divObj.className == target){
-				if(divObj.style.display=="none"){
-					divObj.style.display="block";
-				}
-			 	else {
-			 		divObj.style.display="none";
-			 	}
+
+	fetch("https://api.crossref.org/works/" + encodeURIComponent(doi))
+		.then(res => res.json())
+		.then(data => {
+			if(!data.message){
+				alert("Reference not found, ensure that you are using the full DOI and not a URL");
+				return;
 			}
-		}
-	}
-}
 
-function verifyEditRefForm(f){
-	if(!document.getElementById("bibliographicCitation").value){
-        alert("Please enter a citation for the reference.");
-        return false;
-    }
-    return true;
-}
+			const d = data.message;
 
-function GetXmlHttpObject(){
-	var xmlHttp=null;
-	try{
-		// Firefox, Opera 8.0+, Safari, IE 7.x
-		xmlHttp=new XMLHttpRequest();
-	}
-	catch (e){
-		// Internet Explorer
-		try{
-			xmlHttp=new ActiveXObject("Msxml2.XMLHTTP");
-		}
-		catch(e){
-			xmlHttp=new ActiveXObject("Microsoft.XMLHTTP");
-		}
-	}
-	return xmlHttp;
+			if(d.title && d.title.length){
+				let rawTitle = stripHTML(d.title[0]);
+				rawTitle = cleanTitle(rawTitle);
+
+				document.getElementById("title").value = rawTitle;
+			}
+
+			if(d.language){
+				document.querySelector('[name="language"]').value = d.language;
+			}
+
+			if(d.author){
+				let authors = d.author.map(a => {
+					let given = a.given ? toTitleCase(a.given) : "";
+					let family = a.family ? toTitleCase(a.family) : "";
+					return (given ? given + " " : "") + family;
+				});
+				document.getElementById("creator").value = authors.join(", ");
+			}
+
+			if(d.issued && d.issued["date-parts"]){
+				document.querySelector('[name="date"]').value =
+					d.issued["date-parts"][0].join("-");
+			}
+
+			if(d["container-title"] && d["container-title"].length){
+				document.querySelector('[name="source"]').value =  decodeHTML(d["container-title"][0])
+			}
+
+			if(d.license && d.license.length){
+				let licenseObj = d.license.find(l => l["content-version"] === "vor") || d.license[0];
+
+				if(licenseObj && licenseObj.URL){
+					document.querySelector('[name="rights"]').value = licenseObj.URL;
+				}
+			}
+
+			document.querySelector('[name="identifier"]').value = d.DOI || doi;
+
+			document.querySelector('[name="url"]').value = d.DOI ? "https://doi.org/" + d.DOI.trim().toLowerCase() : "";
+
+			if(d.type){
+				document.querySelector('[name="type"]').value = d.type;
+			}
+
+			let citation = "";
+
+			if(d.author && d.author.length){
+				let authors = d.author.slice(0, 20).map(a => {
+					let family = a.family ? toTitleCase(a.family) : "";
+
+					let initials = "";
+					if(a.given){
+						initials = toTitleCase(a.given)
+							.split(" ")
+							.map(n => n.charAt(0).toUpperCase() + ".")
+							.join(" ");
+					}
+
+					return family + ", " + initials;
+				});
+				if(d.author.length > 20){
+					authors.push("...");
+				}
+				citation += authors.join(", ") + " ";
+			}
+
+			if(d.issued && d.issued["date-parts"]){
+				let year = d.issued["date-parts"][0][0];
+				if(year){
+					citation += "(" + year + "). ";
+				}
+			}
+
+			if(d.title && d.title.length){
+				let rawTitle = stripHTML(d.title[0]);
+				rawTitle = cleanTitle(rawTitle);
+				citation += rawTitle + ". ";
+			}
+
+			if(d["container-title"] && d["container-title"].length){
+				let journal = decodeHTML(d["container-title"][0]);
+				citation += journal;
+			}
+
+			if(d.volume){
+				citation += ", " + d.volume;
+			}
+
+			if(d.issue){
+				citation += "(" + d.issue + ")";
+			}
+
+			if(d.page){
+				citation += ": " + d.page;
+			}
+
+			if(d.volume || d.issue || d.page){
+				citation += ". ";
+			}
+
+			if(d.DOI){
+				citation += "https://doi.org/" + d.DOI;
+			}
+
+			document.getElementById("bibliographicCitation").value = citation;
+
+		})
+		.catch(err => {
+			console.error(err);
+			alert("Error fetching DOI data");
+		});
 }
 
 function decodeHTML(str){
@@ -199,3 +266,4 @@ function cleanTitle(raw){
 		.replace(/\s+/g, ' ')
 		.trim();
 }
+

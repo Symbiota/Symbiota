@@ -5,7 +5,6 @@ Language: English
 ------------------
 */
 
-
 $LANG['ADD'] = 'Add';
 $LANG['ADD_CHECKLIST'] = 'Add Checklist By Name:';
 $LANG['ADD_COLLECTION'] = 'Add Collection By Name:';
@@ -13,10 +12,12 @@ $LANG['ADD_DATASET'] = 'Add Dataset By Name:';
 $LANG['ADD_OCC'] = 'Add Occurrences';
 $LANG['ADD_TAXON'] = 'Add Taxon';
 $LANG['ADMIN'] = 'Admin';
+$LANG['ALL_IDS'] = 'All Identifiers';
 $LANG['ASSOC_REC_RES'] = 'Documents et ressources associés';
 $LANG['BATCH_ADD_DESC'] = 'Batch add multiple occurrences by entering a list of catalog numbers on separate lines or delimited by commas.';
 $LANG['BATCH_ADD_OCC'] = 'Batch add occurrences';
 $LANG['BIB_CIT_REQ'] = 'Bibliographic Citation (required):';
+$LANG['CATALOG_NUMBER'] = 'Catalog Number';
 $LANG['CHECKLISTS'] = 'Checklists';
 $LANG['CITATION'] = 'Citation';
 $LANG['COLLECTIONS'] = 'Collections';
@@ -44,7 +45,7 @@ $LANG['FETCH_ERROR'] = 'Error fetching DOI data';
 $LANG['FILTER_LIST'] = 'Filter List';
 $LANG['HOME'] = 'Home';
 $LANG['IDENTIFIER'] = 'Identifier (DOI):';
-$LANG['IMPORT_DOI'] = 'Import details from DOI:';
+$LANG['IMPORT_DOI'] = 'Import details via DOI';
 $LANG['INCLUDE_SYN'] = 'Include Synonyms';
 $LANG['INCLUDE_SYNONYMS'] = 'Include synonyms';
 $LANG['INCLUDES'] = "This reference is associated with ";
@@ -64,11 +65,13 @@ $LANG['NO_REF_EXIST'] = 'There are currently no references in the database.';
 $LANG['NO_REF_MATCH'] = 'There were no references matching your criteria.';
 $LANG['NO_TAXA'] = 'No taxa linked to this reference.';
 $LANG['OCCUR'] = "Occurrences";
+$LANG['OTHER_CATNUMS'] = 'Other Catalog Numbers';
 $LANG['OTHER_LINKS'] = 'Other Linked Resources';
+$LANG['PUBLIC_DISPLAY'] = 'Public Display';
 $LANG['RECORDS'] = "records.";
 $LANG['REF'] = "Reference";
 $LANG['REF_DETAILS'] = 'Reference Details';
-$LANG['REF_MGMT'] = 'Reference Management';
+$LANG['REF_LIST'] = 'Reference Listing';
 $LANG['REF_TYPE'] = 'Reference Type:';
 $LANG['REFERENCES'] = 'References';
 $LANG['RIGHTS'] = 'Rights:';

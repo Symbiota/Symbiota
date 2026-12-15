@@ -14,20 +14,18 @@ $formSubmit = array_key_exists('formsubmit', $_POST) ? $_POST['formsubmit'] : ''
 
 $refManager = new ReferenceManager();
 
-$refArr = [];
 $refExist = false;
 
 $isEditor = false;
 if($IS_ADMIN) $isEditor = true;
 
-$statusStr = '';
-
 // Pagination
 $page = array_key_exists('page', $_REQUEST) ? max(1, Sanitize::int($_REQUEST['page'])) : 1;
 $perPage = 25;
 
+$refArr = [];
 if(!$formSubmit || $formSubmit != 'Search References'){
-	$refArr = $refManager->getRefList('');
+	$refArr = Sanitize::out($refManager->getRefList(''));
 	foreach($refArr as $valueArr){
 		if(!empty($valueArr["bibliographicCitation"])){
 			$refExist = true;
@@ -36,7 +34,7 @@ if(!$formSubmit || $formSubmit != 'Search References'){
 }
 
 if($formSubmit == 'Search References'){
-	$refArr = $refManager->getRefList($_POST['searchcitation'] ?? '');
+	$refArr = Sanitize::out($refManager->getRefList($_POST['searchcitation'] ?? ''));
 	foreach($refArr as $valueArr){
 		if(!empty($valueArr["bibliographicCitation"])){
 			$refExist = true;
@@ -51,7 +49,6 @@ $page = min($page, $totalPages);
 $offset = ($page - 1) * $perPage;
 
 $refArr = array_slice($refArr, $offset, $perPage, true);
-Sanitize::out($refArr);
 ?>
 <!DOCTYPE HTML>
 <html lang="<?php echo $LANG_TAG ?>">
@@ -191,13 +188,6 @@ Sanitize::out($refArr);
 	</div>
 	<div role="main" id="innertext" class="inner-search" style="max-width:1400px;">
 		<h1 class="page-heading"><?= $LANG['REFERENCES'] ?></h1>
-
-		<?php if($statusStr){ ?>
-			<div class="status-msg">
-				<?= Sanitize::outString($statusStr) ?>
-			</div>
-		<?php } ?>
-
 		<div class="reference-layout">
 			<section>
 				<div class="reference-panel">

@@ -6,9 +6,8 @@ class ReferenceManager{
 	private $conn;
 	private $refid = 0;
 	private $refAuthId = 0;
-
-	public $errorMessage = '';
-    public $warningArr = [];
+	private $errorMessage = '';
+    private $warningArr = [];
 
 	function __construct() {
 		$this->conn = MySQLiConnectionFactory::getCon("write");
@@ -352,9 +351,8 @@ class ReferenceManager{
         return $retArr;
 	}
 
-	public function addRefLink($refid,$targetid,$type){
-		$statusStr = '';
-
+	public function addRefLink($refid, $targetid, $type){
+		$status = false;
 		$sql = '';
 
 		switch($type){
@@ -382,15 +380,14 @@ class ReferenceManager{
 			$stmt->bind_param('ii', $refid, $targetid);
 
 			if($stmt->execute()){
-				$statusStr = 'Success adding reference link';
+				$status = true;
 			} else {
-				$statusStr = 'ERROR: '.$stmt->error;
+				$this->errorMessage = $stmt->error;
 			}
-
 			$stmt->close();
 		}
 
-		return $statusStr;
+		return $status;
 	}
 
 	public function deleteReference($refid){
@@ -809,6 +806,10 @@ class ReferenceManager{
 	//Get and set functions
 	public function getrefid(){
 		return $this->refid;
+	}
+
+	public function getErrorMessage(){
+		return $this->errorMessage;
 	}
 }
 ?>
