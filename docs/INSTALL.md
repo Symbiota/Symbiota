@@ -134,6 +134,8 @@ Symbiota
     └── geolocate
 ```
 
+For Word checklist exports, create a `report` directory under the configured `$TEMP_DIR_ROOT` and make it writable by the web server.
+
 ### STEP 3: Configure the Symbiota Portal
 Symbiota initialization configuration
 
