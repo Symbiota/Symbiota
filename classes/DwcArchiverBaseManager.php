@@ -60,7 +60,7 @@ class DwcArchiverBaseManager extends Manager{
 	protected function writeOutRecord($outputArr){
 		if($this->fileHandler){
 			if($this->delimiter == ","){
-				fputcsv($this->fileHandler, $outputArr);
+				fputcsv($this->fileHandler, $outputArr, ',', '"', '\\');
 			}
 			else{
 				foreach($outputArr as $k => $v){
