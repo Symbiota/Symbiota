@@ -106,7 +106,7 @@ if($IS_ADMIN || array_key_exists("KeyAdmin",$USER_RIGHTS)){
 								<div style="padding-top:4px;">
 									<label for="includeInSearch"><?= $LANG['IN_SEARCH'] ?>:</label>
 									<input type="hidden" name="includeInSearch" value="0"/>
-									<input type="checkbox" id="includeInSearch" name="includeInSearch" value="1" checked/>
+									<input type="checkbox" id="includeInSearch" name="includeInSearch" value="1" />
 								</div>
 								<div style="padding-top:4px;display:flex;flex:1;gap:5px;">
 									<label for="refurl"><?= $LANG['REF_URL'] ?>:</label>

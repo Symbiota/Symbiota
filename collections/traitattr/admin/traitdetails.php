@@ -174,11 +174,11 @@ if(!$traitID) header('Location: index.php');
 							<div style="padding-top:8px;float:left;">
 								<div style="float:left;">
 									<label for="type"><?= $LANG['TYPE'] ?></label><br />
-									<select id="type" name="traittype" style="width:180px;">
-										<option value="UM">UM</option>
-										<option value="OM">OM</option>
-										<option value="TF">TF</option>
-										<option value="NU">NU</option>
+									<select id="type" name="traitType" style="width:180px;">
+										<option value="UM" <?= ($traitArr['traitType'] === 'UM') ? 'selected' : '' ?>>UM</option>
+										<option value="OM" <?= ($traitArr['traitType'] === 'OM') ? 'selected' : '' ?>>OM</option>
+										<option value="TF" <?= ($traitArr['traitType'] === 'TF') ? 'selected' : '' ?>>TF</option>
+										<option value="NU" <?= ($traitArr['traitType'] === 'NU') ? 'selected' : '' ?>>NU</option>
 									</select>
 								</div>
 								<div id="units" style="margin-left:15px;float:left;">
