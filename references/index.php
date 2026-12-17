@@ -5,7 +5,6 @@ include_once($SERVER_ROOT . '/classes/utilities/Language.php');
 include_once($SERVER_ROOT . '/classes/utilities/Sanitize.php');
 
 header("Content-Type: text/html; charset=".$CHARSET);
-if(!$SYMB_UID) header('Location: ../profile/index.php?refurl=../references/index.php?'.htmlspecialchars($_SERVER['QUERY_STRING'], ENT_QUOTES));
 
 Language::load('references/index');
 
@@ -63,9 +62,8 @@ $refArr = array_slice($refArr, $offset, $perPage, true);
 	<link href="<?= $CSS_BASE_PATH ?>/searchStyles.css" rel="stylesheet" type="text/css">
 	<link href="<?= $CSS_BASE_PATH ?>/searchStylesInner.css" rel="stylesheet" type="text/css">
 	<link href="<?= $CSS_BASE_PATH ?>/tables.css" rel="stylesheet" type="text/css">
-	<script src="<?php echo $CLIENT_ROOT; ?>/js/jquery-3.7.1.min.js" type="text/javascript"></script>
-	<script src="<?php echo $CLIENT_ROOT; ?>/js/jquery-ui.min.js" type="text/javascript"></script>
-	<script type="text/javascript" src="../js/symb/references.index.js"></script>
+	<script src="<?= $CLIENT_ROOT; ?>/js/jquery-3.7.1.min.js" type="text/javascript"></script>
+	<script src="<?= $CLIENT_ROOT; ?>/js/jquery-ui.min.js" type="text/javascript"></script>
 
 	<style>
 		.reference-layout{
@@ -195,7 +193,7 @@ $refArr = array_slice($refArr, $offset, $perPage, true);
 						<ul class="reference-list">
 							<?php foreach($refArr as $refId => $recArr) { ?>
 								<li class="reference-item">
-									<a href="publicref.php?refid=<?= (int)$refId ?>" target="_blank">
+									<a href="publicref.php?refid=<?= (int)$refId ?>">
 										<?= $recArr["bibliographicCitation"] ?>
 									</a>
 								</li>

@@ -60,7 +60,7 @@ class ReferenceManager{
 
 	public function createReference($pArr){
 		global $SYMB_UID;
-		$statusStr = '';
+		$status = false;
 
 		$sql = 'INSERT INTO referenceobject (
 			bibliographicCitation,
@@ -81,41 +81,48 @@ class ReferenceManager{
 			modifiedtimestamp
 		) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,NOW())';
 
-		if($stmt = $this->conn->prepare($sql)){
+		try{
+			if($stmt = $this->conn->prepare($sql)){
 
-			$stmt->bind_param(
-				"ssssssssssssssi",
-				$pArr['bibliographicCitation'],
-				$pArr['identifier'],
-				$pArr['title'],
-				$pArr['creator'],
-				$pArr['date'],
-				$pArr['source'],
-				$pArr['description'],
-				$pArr['subject'],
-				$pArr['language'],
-				$pArr['rights'],
-				$pArr['type'],
-				$pArr['taxonRemarks'],
-				$pArr['datasetID'],
-				$pArr['url'],
-				$SYMB_UID
-			);
+				$stmt->bind_param(
+					"ssssssssssssssi",
+					$pArr['bibliographicCitation'],
+					$pArr['identifier'],
+					$pArr['title'],
+					$pArr['creator'],
+					$pArr['date'],
+					$pArr['source'],
+					$pArr['description'],
+					$pArr['subject'],
+					$pArr['language'],
+					$pArr['rights'],
+					$pArr['type'],
+					$pArr['taxonRemarks'],
+					$pArr['datasetID'],
+					$pArr['url'],
+					$SYMB_UID
+				);
 
-			if($stmt->execute()){
-				$this->refid = $stmt->insert_id;
+				if($stmt->execute()){
+					$this->refid = $stmt->insert_id;
+					$status = true;
+				}
+				else{
+					$this->errorMessage = $stmt->error;
+				}
+
+				$stmt->close();
 			}
 			else{
-				$statusStr = 'ERROR: Creation failed: '.$stmt->error;
+				$this->errorMessage = $this->conn->error;
 			}
-
-			$stmt->close();
 		}
-		else{
-			$statusStr = 'ERROR: Prepare failed: '.$this->conn->error;
+		catch(Exception $e){
+			$this->errorMessage = $e->getMessage();
+			return false;
 		}
 
-		return $statusStr;
+		return $status;
 	}
 
 	public function getRefArr($refid){
@@ -411,11 +418,8 @@ class ReferenceManager{
 	}
 
 	public function deleteRefLink($refid, $targetid, $type){
-
-		$statusStr = '';
-
+		$status = false;
 		$sql = '';
-
 		switch($type){
 			case 'checklist':
 				$sql = 'DELETE FROM referencechecklistlink WHERE refid=? AND clid=?';
@@ -445,20 +449,19 @@ class ReferenceManager{
 			$stmt->bind_param('ii', $refid, $targetid);
 
 			if($stmt->execute()){
-				$statusStr = 'Success deleting reference link';
+				$status = true;
 			} else {
-				$statusStr = 'ERROR: '.$stmt->error;
+				$this->errorMessage = $stmt->error;
 			}
-
 			$stmt->close();
 		}
 
-		return $statusStr;
+		return $status;
 	}
 
 	public function editReference($pArr){
 		global $SYMB_UID;
-		$statusStr = '';
+		$status = false;
 
 		$refid = isset($pArr['refid']) ? (int)$pArr['refid'] : 0;
 
@@ -500,42 +503,48 @@ class ReferenceManager{
 			modifiedtimestamp = NOW()
 			WHERE refid = ?';
 
-		if($stmt = $this->conn->prepare($sql)){
+		try{
+			if($stmt = $this->conn->prepare($sql)){
 
-			$stmt->bind_param(
-				"ssssssssssssssii",
-				$bibliographicCitation,
-				$identifier,
-				$title,
-				$creator,
-				$date,
-				$source,
-				$description,
-				$subject,
-				$language,
-				$rights,
-				$type,
-				$taxonRemarks,
-				$datasetID,
-				$url,
-				$SYMB_UID,
-				$refid
-			);
+				$stmt->bind_param(
+					"ssssssssssssssii",
+					$bibliographicCitation,
+					$identifier,
+					$title,
+					$creator,
+					$date,
+					$source,
+					$description,
+					$subject,
+					$language,
+					$rights,
+					$type,
+					$taxonRemarks,
+					$datasetID,
+					$url,
+					$SYMB_UID,
+					$refid
+				);
 
-			if($stmt->execute()){
-				$statusStr = 'SUCCESS: information saved';
+				if($stmt->execute()){
+					$status = true;
+				}
+				else{
+					$this->errorMessage = $stmt->error;
+				}
+
+				$stmt->close();
 			}
 			else{
-				$statusStr = 'ERROR: Editing failed: '.$stmt->error;
+				$this->errorMessage = $this->conn->error;
 			}
-
-			$stmt->close();
 		}
-		else{
-			$statusStr = 'ERROR: Prepare failed: '.$this->conn->error;
+		catch(Exception $e){
+			$this->errorMessage = $e->getMessage();
+			return false;
 		}
 
-		return $statusStr;
+		return $status;
 	}
 
 	public function getReferenceMetadata($refid) {
@@ -638,7 +647,7 @@ class ReferenceManager{
 	}
 
 	public function linkOccurFromResource($refid, $targetid, $type){
-		$statusStr = '';
+		$status = false;
 
 		switch($type){
 			case 'checklist':
@@ -656,25 +665,22 @@ class ReferenceManager{
 				break;
 
 			default:
-				return 'ERROR: Invalid link type';
+				return 'INVALID_LINK_TYPE';
 		}
 
 		if($stmt = $this->conn->prepare($sql)){
 			$stmt->bind_param('ii', $refid, $targetid);
 
 			if($stmt->execute()){
-				$affected = $stmt->affected_rows;
-				$statusStr = "Success: $affected occurrence links added";
+				$status = $stmt->affected_rows;
 			} else {
-				$statusStr = 'ERROR: ' . $stmt->error;
+				$this->errorMessage = $stmt->error;
 			}
 
 			$stmt->close();
-		} else {
-			$statusStr = 'ERROR: Failed to prepare statement';
 		}
 
-		return $statusStr;
+		return $status;
 	}
 
 	private function getOccid($catNum, $method){
@@ -745,7 +751,7 @@ class ReferenceManager{
 	}
 
 	public function linkCollFromOccur($refid){
-
+		$status = false;
 		$sql = 'INSERT IGNORE INTO referencecollectionlink (refid, collid)
 			SELECT DISTINCT ?, o.collid
 			FROM referenceoccurlink r
@@ -756,18 +762,17 @@ class ReferenceManager{
 			$stmt->bind_param('ii', $refid, $refid);
 
 			if($stmt->execute()){
-				$affected = $stmt->affected_rows;
-				$statusStr = "Success: $affected collection links added";
+				$status = $stmt->affected_rows;
 			} else {
-				$statusStr = 'ERROR: ' . $stmt->error;
+				$this->errorMessage = $stmt->error;
 			}
 
 			$stmt->close();
 		} else {
-			$statusStr = 'ERROR: Failed to prepare statement';
+			$statusStr = $this->conn->error;
 		}
 
-		return $statusStr;
+		return $status;
 	}
 
 	public function getOccurrences($refid) {
@@ -810,6 +815,10 @@ class ReferenceManager{
 
 	public function getErrorMessage(){
 		return $this->errorMessage;
+	}
+
+	public function getWarningArr(){
+		return $this->warningArr;
 	}
 }
 ?>

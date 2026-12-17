@@ -7,41 +7,63 @@ include_once($SERVER_ROOT . '/classes/utilities/Sanitize.php');
 Language::load('references/index');
 header('Content-Type: text/html; charset=' . $CHARSET);
 
-$isEditor = false;
-if($IS_ADMIN) $isEditor = true;
-
-$refId = array_key_exists('refid', $_REQUEST) ? Sanitize::int($_REQUEST['refid']) : 0;
+$refid = array_key_exists('refid', $_REQUEST) ? Sanitize::int($_REQUEST['refid']) : 0;
 $formSubmit = array_key_exists('formsubmit', $_POST) ? $_POST['formsubmit'] : '';
+
+if(!$SYMB_UID) header('Location: ../profile/index.php?refurl=../references/refdetails.php?refid=' . $refid);
 
 $refManager = new ReferenceManager();
 
+$isEditor = false;
+if($IS_ADMIN) $isEditor = true;
+
 $statusStr = '';
 if($isEditor && $formSubmit){
+
 	switch($formSubmit){
+		case 'createReference':
+			if($refManager->createReference($_POST)){
+				$refid = $refManager->getRefId();
+				header('Location: publicref.php?refid=' . $refid);
+			}
+			else{
+				$statusStr = $LANG['EDIT_ERROR'] . ': ' . $refManager->getErrorMessage();
+				error_log($refManager->getErrorMessage());
+			}
+			break;
+		case 'editReference':
+			if($refManager->editReference($_POST)){
+				header('Location: publicref.php?status=EDIT_SUCCESS&refid=' . $refid);
+			}
+			else{
+				$statusStr = $LANG['EDIT_ERROR'] . ': ' . $refManager->getErrorMessage();
+				error_log($refManager->getErrorMessage());
+			}
+			break;
 		case 'batchAddOccurrences':
 			$result = $refManager->batchAddLink($_POST);
 			if($result['success']){
-				$statusStr .= '<div style="color:green;">'.$result['success'].' specimens processed successfully</div>';
+				$statusStr .= '<div style="color:green;">' . $result['success'] . ' ' . $LANG['BATCH_SUCCESS'] . '</div>';
 			}
 			if(!empty($result['missing'])){
-				$statusStr .= '<div style="color:red;">Unable to locate following catalog numbers:<br/>' . implode('<br/>', $result['missing']) . '</div>';
+				$statusStr .= '<div style="color:red;">' . $LANG['BATCH_MISSING'] . ': ' . Sanitize::outString(implode(', ', $result['missing'])) . '</div>';
 			}
 			if(!empty($result['duplicate'])){
-				$statusStr .= '<div style="color:orange;">Duplicates skipped:<br/>' . implode('<br/>', $result['duplicate']) . '</div>';
+				$statusStr .= '<div style="color:orange;">' . $LANG['BATCH_DUPLICATE'] . ': ' . Sanitize::outString(implode(', ', $result['duplicate'])) . '</div>';
 			}
 			if(!empty($result['multiple'])){
-				$statusStr .= '<div style="color:orange;">Multiple matches found:<br/>' . implode('<br/>', $result['multiple']) . '</div>';
+				$statusStr .= '<div style="color:orange;">' . $LANG['BATCH_MULTIPLE'] . ': ' . Sanitize::outString(implode(', ', $result['multiple'])) . '</div>';
 			}
 			if(!empty($result['errors'])){
-				$statusStr .= '<div style="color:red;">Errors:<br/>' . implode('<br/>', $result['errors']) . '</div>';
+				$statusStr .= '<div style="color:red;">' . $LANG['BATCH_ERROR'] . ': ' . Sanitize::outString(implode(', ', $result['errors'])) . '</div>';
 			}
 		case 'addreflink':
 			$targetid = Sanitize::int($_POST['targetid'] ?? 0);
 			$type = $_POST['type'] ?? '';
 			//error_log("ADDREFLINK HIT: targetid=$targetid type=$type");
-			if($targetid && $type && $refId){
-				if(!$refManager->addRefLink($refId, $targetid, $type)){
-					$statusStr = $refManager->getErrorMessage();
+			if($targetid && $type && $refid){
+				if(!$refManager->addRefLink($refid, $targetid, $type)){
+					$statusStr = Sanitize::outString($refManager->getErrorMessage());
 				}
 			} else {
 				error_log("MISSING targetid or type");
@@ -51,11 +73,16 @@ if($isEditor && $formSubmit){
 			$targetid = Sanitize::int($_POST['targetid'] ?? 0);
 			$type = $_POST['type'] ?? '';
 
-			error_log("LINKOCCUR HIT: targetid=$targetid type=$type");
-
+			//error_log("LINKOCCUR HIT: targetid=$targetid type=$type");
 			if($targetid && $type){
-				$statusStr = $refManager->linkOccurFromResource($refId,$targetid,$type);
-				error_log("RESULT: " . $statusStr);
+				$status = $refManager->linkOccurFromResource($refid, $targetid, $type);
+				if($status){
+					$statusStr = $status . ' ' . $LANG['EDIT_LINK_SUCCESS'];
+				}
+				else{
+					$statusStr = $LANG['EDIT_ERROR'];
+					error_log($refManager->getErrorMessage());
+				}
 			} else {
 				error_log("MISSING targetid or type");
 			}
@@ -64,22 +91,41 @@ if($isEditor && $formSubmit){
 			$targetid = Sanitize::int($_POST['targetid'] ?? 0);
 			$type = $_POST['type'] ?? '';
 
-			$statusStr = $refManager->deleteRefLink($refId, $targetid, $type);
-			error_log("DELETE REF LINK: targetid=$targetid type=$type");
+			if($refManager->deleteRefLink($refid, $targetid, $type)){
+				$statusStr = $LANG['EDIT_LINK_DELETE_SUCCESS'];
+			}
+			else{
+				$statusStr = $LANG['EDIT_ERROR'];
+				error_log($refManager->getErrorMessage());
+			}
+			//error_log("DELETE REF LINK: targetid=$targetid type=$type");
 			break;
 		case 'collocclink':
-			$statusStr = $refManager->linkCollFromOccur($refId);
-			error_log("ADD REF LINK FROM COLL: " . $statusStr);
+			$status = $refManager->linkCollFromOccur($refid);
+			if($status){
+				$statusStr = $status . ' ' . $LANG['EDIT_LINK_SUCCESS'];
+			}
+			else{
+				$statusStr = $LANG['EDIT_ERROR'];
+				error_log($refManager->getErrorMessage());
+			}
+			//error_log("ADD REF LINK FROM COLL: " . $statusStr);
 			break;
 		case 'deleteoccurrences':
 			if(!empty($_POST['scbox']) && is_array($_POST['scbox'])){
 				foreach($_POST['scbox'] as $occid){
 					$occid = Sanitize::int($occid);
 					if($occid){
-						$statusStr = $refManager->deleteRefLink($refId, $occid, 'occurrence');
+						if($refManager->deleteRefLink($refid, $occid, 'occurrence')){
+							$statusStr = $LANG['EDIT_LINK_DELETE_SUCCESS'];
+						}
+						else{
+							$statusStr = $LANG['EDIT_ERROR'];
+							error_log($refManager->getErrorMessage());
+						}
 					}
 				}
-				error_log("STATUS: " . $statusStr);
+				//error_log("STATUS: " . $statusStr);
 			}
 			break;
 	}
@@ -90,29 +136,53 @@ if($isEditor && $formSubmit){
 <html lang="<?= $LANG_TAG ?>">
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=<?= $CHARSET;?>">
-	<title><?= $DEFAULT_TITLE . ': ' . $LANG['REF'] . ' #' . $refId ?></title>
+	<title><?= $DEFAULT_TITLE . ': ' . $LANG['REF'] . ' #' . $refid ?></title>
 	<link href="<?= $CSS_BASE_PATH ?>/jquery-ui.css" type="text/css" rel="stylesheet">
 	<?php
 	include_once($SERVER_ROOT.'/includes/head.php');
 	?>
-	<link href="../js/datatables/datatables.css" rel="stylesheet" >
-	<script src="<?= $CLIENT_ROOT ?>/js/datatables/datatables.js" type="text/javascript"></script>
+	<link href="<?= $CLIENT_ROOT ?>/js/datatables/datatables.css" rel="stylesheet" >
 	<script src="<?= $CLIENT_ROOT ?>/js/jquery-3.7.1.min.js" type="text/javascript"></script>
 	<script src="<?= $CLIENT_ROOT ?>/js/jquery-ui.min.js" type="text/javascript"></script>
+	<script src="<?= $CLIENT_ROOT ?>/js/datatables/datatables.js" type="text/javascript"></script>
 	<script src="<?= $CLIENT_ROOT ?>/js/symb/references.index.js?v=1a" type="text/javascript"></script>
-	<script src="<?= $CLIENT_ROOT ?>/js/symb/api.taxonomy.taxasuggest.js" type="text/javascript"></script>
 	<script type="text/javascript">
 
 		//Need to rework once pushed into Development to incoorperate new homonym friendly lookup tools
-		$("#taxa").on("autocompleteselect", function(event, ui) {
-            $("#taxa_targetid").val(ui.item.id);
-	    });
+		$(document).ready(function() {
+
+		    $("#taxa").autocomplete({
+		        source: function(request, response) {
+		            $.ajax({
+		                url: "../rpc/taxasuggest.php",
+		                dataType: "json",
+		                data: { term: request.term },
+		                success: function(data) {
+		                    response(data);
+		                }
+		            });
+		        },
+		        minLength: 3,
+		        select: function(event, ui) {
+		            $("#taxa_targetid").val(ui.item.id);
+		            $("#taxa").val(ui.item.value);
+		            return false;
+		        },
+		        change: function(event, ui) {
+		            if (!ui.item) {
+		                $("#taxa_targetid").val("");
+		            }
+		        }
+		    });
+
+		});
 
 	    function validateAddRefLink(f){
 	    	if(f.search-term.value != "" && f.targetid.value == ""){
 	    		alert("Please select a item from the pick list");
 	    		return false;
 	    	}
+	    	return true;
 	    }
 
 	</script>
@@ -123,74 +193,15 @@ if($isEditor && $formSubmit){
 			font-weight: normal;
 		}
 
-		#occurrenceSampleTable {
-			font-size: 12px;
-			width: 100%;
-			table-layout: auto;
-			border: 1.5px solid #c0c0c0a6;
-		}
-
-		#innertext{ max-width: 1400px; }
-		.fieldGroupDiv { clear:both; margin-top:2px; }
-		.fieldDiv { float:left; margin-left: 10px}
-		.displayFieldDiv { margin-bottom: 3px }
 		fieldset { padding: 20px; }
 		fieldset legend { font-weight: bold; }
-		.sample-row td { white-space: break-spaces; }
-		.sorting_1 {
-		  background-color: #c0c0c0a6 !important;
-		}
+		label{ font-weight: bold; display: block; }
+		input select textarea{ margin: 0px }
 
-		.input-group {
-		  display: flex;
-		  align-items: stretch;
-		  width: fit-content;
+		.fieldGroupDiv {
+			clear:both;
+			padding: 5px 0px;
 		}
-
-		.input-addon {
-		  padding-left: 0.5em;
-		  padding-right: 0.5em;
-		  background-color: #eee;
-		  border: 1px solid #ccc;
-		  border-right: none;
-		  display: flex;
-		  align-items: center;
-		}
-
-		.input-addon.suffix {
-		  border-left: none;
-		  border-right: 1px solid #ccc;
-		}
-
-		#prefix {
-			width: 120px;
-		}
-
-		#suffix {
-			width: 60px;
-		}
-
-		.input-addon input {
-		  border: none;
-		  background: transparent;
-		  padding: 0;
-		  margin: 0;
-		  outline: none;
-		  font-family: inherit;
-		}
-
-		.main-input {
-		  border: 1px solid #ccc;
-		  width: 350px;
-		  outline: none;
-		  margin-top: 0;
-		}
-
-		.input-group input:focus {
-		  outline: 2px solid #88f;
-		}
-
-		#refdetail-div { max-width: 1000px; }
 
 		.fieldGroupDiv input {
 			width: 500px;
@@ -199,6 +210,13 @@ if($isEditor && $formSubmit){
 		.fieldGroupDiv textarea {
 			width: 100%;
 			box-sizing: border-box;
+		}
+
+		#occurrenceSampleTable {
+			font-size: 12px;
+			width: 100%;
+			table-layout: auto;
+			border: 1.5px solid #c0c0c0a6;
 		}
 
 	</style>
@@ -211,10 +229,10 @@ if($isEditor && $formSubmit){
 		<a href='../index.php'>Home</a> &gt;&gt;
 		<a href='index.php'><b><?= $LANG['REF_LIST'] ?></b></a> &gt;&gt;
 		<?php
-		if($refId){
+		if($refid){
 			?>
-			<a href='publicref.php?refid=<?= $refId ?>'><b><?= $LANG['PUBLIC_DISPLAY'] ?></b></a> &gt;&gt;
-			<b><?= $LANG['REF'] . ' #' . $refId ?></b>
+			<a href='publicref.php?refid=<?= $refid ?>'><b><?= $LANG['PUBLIC_DISPLAY'] ?></b></a> &gt;&gt;
+			<b><?= $LANG['REF'] . ' #' . $refid ?></b>
 			<?php
 		}
 		else{
@@ -223,7 +241,7 @@ if($isEditor && $formSubmit){
 		?>
 	</div>
 	<div role="main" id="innertext">
-		<h1 class="page-heading screen-reader-only"><?= $LANG['REF'] . ' #' . $refId ?></h1>
+		<h1 class="page-heading screen-reader-only"><?= $LANG['REF'] . ' #' . $refid ?></h1>
 		<?php
 		if($isEditor){
 			if($statusStr){
@@ -234,13 +252,13 @@ if($isEditor && $formSubmit){
 				<?php
 			}
 			$refArr = [];
-			if($refId) $refArr = Sanitize::out($refManager->getRefArr($refId));
+			if($refid) $refArr = Sanitize::out($refManager->getRefArr($refid));
 			?>
 			<div id="tabs" style="margin:0px;">
 				<ul>
 					<li><a href="#refdetail-div"><?= $LANG['REF_DETAILS'] ?></a></li>
 					<?php
-					if($refId) {
+					if($refid) {
 						?>
 						<li><a href="#refocc-div"><?= $LANG['LINKED_OCC'] ?></a></li>
 						<li><a href="#reftaxa-div"><?= $LANG['LINKED_TAXA'] ?></a></li>
@@ -250,17 +268,19 @@ if($isEditor && $formSubmit){
 					}
 					?>
 				</ul>
-				<div id="refdetail-div" style="overflow:auto;">
-					<form name="referenceeditform" id="referenceeditform" action="publicref.php" method="post">
+				<div id="refdetail-div" style="overflow:auto; max-width: 1000px;">
+					<form name="referenceeditform" id="referenceeditform" action="refdetails.php" method="post">
 						<?php
-						if(!$refId){
+						if(!$refid){
 							?>
-							<div style="margin-bottom:15px;">
-								<label><?= $LANG['IMPORT_DOI'] ?></label>:<br>
+							<div>
+								<label style="display:inline"><?= $LANG['IMPORT_DOI'] ?></label>:
 								<input type="text" id="doiInput" placeholder="<?= $LANG['DOI_PLACEHOLDER'] ?>" style="width: 250px">
 								<button type="button" onclick="fetchDOI()" style="display: inline;"><?= $LANG['FETCH'] ?></button>
+								<div>
+									<a href="https://rs.gbif.org/extension/gbif/1.0/references.xml" target="_blank">Literature References Extension Fields</a>
+								</div>
 							</div>
-							<a href="https://rs.gbif.org/extension/gbif/1.0/references.xml" target="_blank">Literature References Extension Fields</a>
 							<hr>
 							<?php
 						}
@@ -278,7 +298,7 @@ if($isEditor && $formSubmit){
 							<input type="text" name="url" value="<?= $refArr['url'] ?? '' ?>">
 						</div>
 						<div class="fieldGroupDiv">
-							<label><?= $LANG['TITLE'] ?></label><br>
+							<label><?= $LANG['TITLE'] ?></label>
 							<textarea name="title" id="title"><?= $refArr['title'] ?? '' ?></textarea>
 						</div>
 						<div class="fieldGroupDiv">
@@ -305,7 +325,7 @@ if($isEditor && $formSubmit){
 							<label><?= $LANG['LANGUAGE'] ?></label>
 							<select name="language">
 								<?php $l = $refArr['language'] ?? '' ?>
-								<option value="">-- Select Language --</option>
+								<option value="">---------------------</option>
 								<option value="en" <?= $l=='en'?'selected':'' ?>>English</option>
 								<option value="es" <?= $l=='es'?'selected':'' ?>>Spanish</option>
 								<option value="fr" <?= $l=='fr'?'selected':'' ?>>French</option>
@@ -325,36 +345,36 @@ if($isEditor && $formSubmit){
 							<label><?= $LANG['REF_TYPE'] ?></label>
 							<select name="type" style="width:300px;">
 								<?php $t = $refArr['type'] ?? '' ?>
-								<option value="">-- Select Type --</option>
-								<option value="journal-article" <?= $t=='journal-article'?'selected':'' ?>>Journal Article</option>
-								<option value="book" <?= $t=='book'?'selected':'' ?>>Book</option>
-								<option value="book-chapter" <?= $t=='book-chapter'?'selected':'' ?>>Book Chapter</option>
-								<option value="proceedings-article" <?= $t=='proceedings-article'?'selected':'' ?>>Proceedings Article</option>
-								<option value="posted-content" <?= $t=='posted-content'?'selected':'' ?>>Posted Content (Preprint, etc.)</option>
-								<option value="report" <?= $t=='report'?'selected':'' ?>>Report</option>
-								<option value="dataset" <?= $t=='dataset'?'selected':'' ?>>Dataset</option>
-								<option value="peer-review" <?= $t=='peer-review'?'selected':'' ?>>Peer Review</option>
-								<option value="grant" <?= $t=='grant'?'selected':'' ?>>Grant</option>
+								<option value="">-----------------------</option>
+								<option value="journal-article" <?= $t=='journal-article'?'selected':'' ?>><?= $LANG['REF_TYPE_JOURNAL'] ?></option>
+								<option value="book" <?= $t=='book'?'selected':'' ?>><?= $LANG['REF_TYPE_BOOK'] ?></option>
+								<option value="book-chapter" <?= $t=='book-chapter'?'selected':'' ?>><?= $LANG['REF_TYPE_CHAPTER'] ?></option>
+								<option value="proceedings-article" <?= $t=='proceedings-article'?'selected':'' ?>><?= $LANG['REF_TYPE_PROCEEDINGS'] ?></option>
+								<option value="posted-content" <?= $t=='posted-content'?'selected':'' ?>><?= $LANG['REF_TYPE_POSTED'] ?></option>
+								<option value="report" <?= $t=='report'?'selected':'' ?>><?= $LANG['REF_TYPE_REPORT'] ?></option>
+								<option value="dataset" <?= $t=='dataset'?'selected':'' ?>><?= $LANG['REF_TYPE_DATASET'] ?></option>
+								<option value="peer-review" <?= $t=='peer-review'?'selected':'' ?>><?= $LANG['REF_TYPE_PEER_REVIEW'] ?></option>
+								<option value="grant" <?= $t=='grant'?'selected':'' ?>><?= $LANG['REF_TYPE_GRANT'] ?></option>
 							</select>
 						</div>
 						<div class="fieldGroupDiv">
-							<label><?= $LANG['TAXON_REMARKS'] ?></label><br>
+							<label><?= $LANG['TAXON_REMARKS'] ?></label>
 							<textarea name="taxonRemarks"><?= $refArr['taxonRemarks'] ?? '' ?></textarea>
 						</div>
 						<div class="fieldGroupDiv">
-							<label><?= $LANG['DATASET_ID'] ?></label><br>
+							<label><?= $LANG['DATASET_ID'] ?></label>
 							<input type="text" name="datasetID" value="<?= $refArr['datasetID'] ?? '' ?>">
 						</div>
 						<div style="margin-top:30px;">
-							<input type="hidden" name="refid" value="<?= $refId ?>" />
-							<button name="formsubmit" type="submit" value="<?= $refId ? 'editReference' : 'createReference' ?>">
-								<?= $refId ? $LANG['SAVE_EDITS'] : $LANG['CREATE_REF'] ?>
+							<input type="hidden" name="refid" value="<?= $refid ?>" />
+							<button name="formsubmit" type="submit" value="<?= $refid ? 'editReference' : 'createReference' ?>">
+								<?= $refid ? $LANG['SAVE_EDITS'] : $LANG['CREATE_REF'] ?>
 							</button>
 						</div>
 					</form>
 				</div>
 				<?php
-				if ($refId) {
+				if ($refid) {
 					?>
 					<div id='refocc-div'>
 						<div>
@@ -362,7 +382,7 @@ if($isEditor && $formSubmit){
 								<fieldset id="samplePanel">
 									<legend><?= $LANG['SAMPLE_LISTING'] ?></legend>
 									<?php
-									$refOccArr = Sanitize::out($refManager->getRefOccArr($refId));
+									$refOccArr = Sanitize::out($refManager->getRefOccArr($refid));
 									if($refOccArr){
 										?>
 										<div style="float:left"><?= $LANG['LINKED_OCC']. ': ' . count($refOccArr) ?></div>
@@ -409,7 +429,7 @@ if($isEditor && $formSubmit){
 											</table>
 										</div>
 										<div style="margin-top:10px;">
-											<input type="hidden" name="refid" value="<?= $refId ?>">
+											<input type="hidden" name="refid" value="<?= $refid ?>">
 											<button type='submit' name="formsubmit"  value="deleteoccurrences" onclick="return confirm('<?= $LANG['CONFIRM_DEL_OCC'] ?>')"><?= $LANG['DELETE_SELECTED_OCC'] ?></button>
 										</div>
 										<?php
@@ -436,7 +456,7 @@ if($isEditor && $formSubmit){
 										<span style="margin-left: 5px"><input name="targetidentifier" type="radio" value="other" /> <?= $LANG['OTHER_CATNUMS'] ?></span>
 									</div>
 									<div class="field-div">
-										<input name="refid" type="hidden" value="<?= $refId ?>" />
+										<input name="refid" type="hidden" value="<?= $refid ?>" />
 										<div style="float:left;margin-top:15px;margin-left:15px">
 											<button name="formsubmit" type="submit" value="batchAddOccurrences"><?= $LANG['ADD_OCC'] ?></button>
 										</div>
@@ -450,7 +470,7 @@ if($isEditor && $formSubmit){
 							<legend><?= $LANG['LINKED_TAXA'] ?></legend>
 							<div id="referencetaxalink">
 								<?php
-								$refTaxaArr = $refManager->getRefTaxaArr($refId);
+								$refTaxaArr = $refManager->getRefTaxaArr($refid);
 								if($refTaxaArr){
 									?>
 									<ul>
@@ -460,7 +480,7 @@ if($isEditor && $formSubmit){
 											<li style="display:flex; align-items:center; gap:6px;">
 												<a href="../taxa/index.php?taxon=<?= $k?>" target="_blank"><?= Sanitize::outString($v) ?></a>
 												<form method="post" action="refdetails.php" style="margin:0;">
-													<input type="hidden" name="refid" value="<?= $refId ?>">
+													<input type="hidden" name="refid" value="<?= $refid ?>">
 													<input type="hidden" name="targetid" value="<?= $k ?>">
 													<input type="hidden" name="type" value="taxon">
 													<button type="submit" name="formsubmit" value="deletereflink" onclick="return confirm('<?= $LANG['CONFIRM_DELETE_LINK'] ?>')">
@@ -486,12 +506,12 @@ if($isEditor && $formSubmit){
 							<fieldset>
 							<legend><?= $LANG['ADD_TAXON'] ?></legend>
 								<div>
-									<label><?= $LANG['SEARCH_TAXON'] ?></label>
-									<input id="taxa" name="search-term" type="text" style="width:350px;" required>
-									<input id="taxa_targetid" name="targetid" type="hidden">
+									<label><?= $LANG['SEARCH_TAXON'] ?>:</label>
+									<input id="taxa" name="search-term" type="text" placeholder="<?= $LANG['SEARCH_DB'] ?>..." style="width:350px;" required>
+									<input id="taxa_targetid" name="targetid" type="text">
 								</div>
 								<div style="margin-top:12px;">
-									<input type="hidden" name="refid" value="<?= $refId ?>">
+									<input type="hidden" name="refid" value="<?= $refid ?>">
 									<input type="hidden" name="type" value="taxon">
 									<button type="submit" name="formsubmit" value="addreflink"><?= $LANG['ADD'] ?></button>
 								</div>
@@ -506,19 +526,19 @@ if($isEditor && $formSubmit){
 									<form name='checklistform' id='checklistform' action='refdetails.php' method='post' onsubmit="validateAddRefLink(this)">
 										<div>
 											<label><?= $LANG['ADD_CHECKLIST'] ?></label>
-											<input name="search-term" type="text" id="checklist_search" placeholder="Search checklist..." style="width:300px;" required>
+											<input name="search-term" type="text" id="checklist_search" placeholder="<?= $LANG['SEARCH_DB'] ?>..." style="width:300px;" required>
 											<input id="checklist_targetid" name="targetid" type="hidden" >
 										</div>
 										<div>
-											<input name="refid" value="<?= $refId ?>" type="hidden">
+											<input name="refid" value="<?= $refid ?>" type="hidden">
 											<input name="type" value="checklist" type="hidden">
-											<button name="formsubmit" value="addreflink" type="submit">Add</button>
+											<button name="formsubmit" value="addreflink" type="submit"><?= $LANG['ADD'] ?></button>
 										</div>
 									</form>
 									<hr />
 									<div id="checklistlistdiv">
 										<?php
-										$refChecklistArr = $refManager->getRefChecklistArr($refId);
+										$refChecklistArr = $refManager->getRefChecklistArr($refid);
 										if($refChecklistArr){
 											?>
 											<ul>
@@ -528,13 +548,13 @@ if($isEditor && $formSubmit){
 													<li style="display:flex; align-items:center; gap:6px;">
 														<a href="../checklists/checklist.php?clid=<?= $k ?>"><?= Sanitize::outString($v) ?></a>
 														<form method="post" action="refdetails.php" style="margin:0;">
-															<input type="hidden" name="refid" value="<?= $refId ?>">
+															<input type="hidden" name="refid" value="<?= $refid ?>">
 															<input type="hidden" name="targetid" value="<?= $k ?>">
 															<input type="hidden" name="type" value="checklist">
 															<button type="submit" name="formsubmit" value="deletereflink"><img src="../images/del.png" class="img-icon"></button>
 														</form>
 														<form method="post" action="refdetails.php" style="margin:0;">
-															<input type="hidden" name="refid" value="<?= $refId ?>">
+															<input type="hidden" name="refid" value="<?= $refid ?>">
 															<input type="hidden" name="targetid" value="<?= $k ?>">
 															<input type="hidden" name="type" value="checklist">
 															<button type="submit" name="formsubmit" value="linkoccur" onclick="return confirm('<?= $LANG['CONFIRM_LINK_CHECKLIST'] ?>')"><?= $LANG['LINK_OCC_FROM_CHECKLIST'] ?></button>
@@ -560,19 +580,19 @@ if($isEditor && $formSubmit){
 								<form name='datasetform' id='datasetform' action='refdetails.php' method='post' onsubmit="return validateAddRefLink(this)">
 									<div>
 										<label><?= $LANG['ADD_DATASET'] ?> </label>
-										<input id="dataset_search" name="search-term" type="text" placeholder="Search dataset..." style="width:300px;" required>
+										<input id="dataset_search" name="search-term" type="text" placeholder="<?= $LANG['SEARCH_DB'] ?>..." style="width:300px;" required>
 										<input id="dataset_targetid" name="targetid" type="hidden">
 									</div>
 									<div>
-										<input name="refid" value="<?= $refId ?>" type="hidden">
+										<input name="refid" value="<?= $refid ?>" type="hidden">
 										<input name="type" value="dataset" type="hidden">
-										<button name="formsubmit" value="addreflink" type="submit">Add</button>
+										<button name="formsubmit" value="addreflink" type="submit"><?= $LANG['ADD'] ?></button>
 									</div>
 								</form>
 								<hr />
 								<div id="datasetlistdiv">
 									<?php
-									$refDatasetArr = $refManager->getRefDatasetArr($refId);
+									$refDatasetArr = $refManager->getRefDatasetArr($refid);
 									if($refDatasetArr){
 										?>
 										<ul>
@@ -582,13 +602,13 @@ if($isEditor && $formSubmit){
 												<li style="display:flex; align-items:center; gap:6px;">
 													<a href="../collections/datasets/datasetmanager.php?datasetid=<?= $k ?>"><?= Sanitize::outString($v) ?></a>
 													<form method="post" action="refdetails.php" style="margin:0;">
-														<input type="hidden" name="refid" value="<?= $refId ?>">
+														<input type="hidden" name="refid" value="<?= $refid ?>">
 														<input type="hidden" name="targetid" value="<?= $k ?>">
 														<input type="hidden" name="type" value="dataset">
 														<button type="submit" name="formsubmit" value="deletereflink"><img src="../images/del.png" class="img-icon"></button>
 													</form>
 													<form method="post" action="refdetails.php" style="margin:0;">
-														<input type="hidden" name="refid" value="<?= $refId ?>">
+														<input type="hidden" name="refid" value="<?= $refid ?>">
 														<input type="hidden" name="targetid" value="<?= $k ?>">
 														<input type="hidden" name="type" value="dataset">
 														<button type="submit" name="formsubmit" value="linkoccur" onclick="return confirm('<?= $LANG['CONFIRM_LINK_DATASET'] ?>')"><?= $LANG['LINK_OCC_FROM_DATASET'] ?></button>
@@ -613,19 +633,19 @@ if($isEditor && $formSubmit){
 								<form name='collectionform' id='collectionform' action='refdetails.php' method='post' onsubmit="return validateAddRefLink(this)">
 									<div>
 										<label><?= $LANG['ADD_COLLECTION'] ?></label>
-										<input id="collection_search" name="search-term" type="text" placeholder="Search collections..." style="width:300px;" required>
+										<input id="collection_search" name="search-term" type="text" placeholder="<?= $LANG['SEARCH_DB'] ?>..." style="width:300px;" required>
 										<input name="targetid" id="collection_targetid" type="hidden">
 									</div>
 									<div>
-										<input name="refid" value="<?= $refId ?>" type="hidden">
+										<input name="refid" value="<?= $refid ?>" type="hidden">
 										<input name="type" value="collection" type="hidden">
-										<button type="submit" name="formsubmit" value="addreflink">Add</button>
+										<button type="submit" name="formsubmit" value="addreflink"><?= $LANG['ADD'] ?></button>
 									</div>
 								</form>
 								<hr />
 								<div id="collectionlistdiv">
 									<?php
-									$refCollArr = Sanitize::out($refManager->getRefCollArr($refId));
+									$refCollArr = Sanitize::out($refManager->getRefCollArr($refid));
 									if($refCollArr){
 										?>
 										<ul>
@@ -635,7 +655,7 @@ if($isEditor && $formSubmit){
 												<li style="display:flex; align-items:center; gap:6px;">
 													<a href="../collections/misc/collprofiles.php?collid=<?= $k ?>"><?= Sanitize::outString($v) ?></a>
 													<form method="post" action="refdetails.php" style="display:inline;margin:0;padding:0;">
-														<input type="hidden" name="refid" value="<?= $refId ?>">
+														<input type="hidden" name="refid" value="<?= $refid ?>">
 														<input type="hidden" name="targetid" value="<?= $k ?>">
 														<input type="hidden" name="type" value="collection">
 														<button type="submit" name="formsubmit" value="deletereflink" onclick="return confirm('<?= $LANG['CONFIRM_DELETE_LINK'] ?>')"><img src="../images/del.png" class="img-icon"></button>
@@ -654,7 +674,7 @@ if($isEditor && $formSubmit){
 								</div>
 								<div id="collectionoccurlinkdiv">
 									<form method="post" action="refdetails.php" style="margin:0;">
-										<input type="hidden" name="refid" value="<?= $refId ?>">
+										<input type="hidden" name="refid" value="<?= $refid ?>">
 										<button type="submit" name="formsubmit" value="collocclink" onclick="return confirm('<?= $LANG['CONFIRM_LINK_COLLECTION'] ?>')"><?= $LANG['LINK_COLLECTION_FROM_OCC'] ?></button>
 									</form>
 								</div>
@@ -675,7 +695,7 @@ if($isEditor && $formSubmit){
 								}
 								?>
 								<input name="formsubmit" type="submit" value="Delete Reference" <?php if($deleteIsBlocked) echo 'DISABLED' ?> />
-								<input name="refid" type="hidden" value="<?= $refId ?>" />
+								<input name="refid" type="hidden" value="<?= $refid ?>" />
 							</fieldset>
 						</form>
 					</div>
@@ -684,9 +704,6 @@ if($isEditor && $formSubmit){
 				?>
 			</div>
 			<?php
-		}
-		elseif(!$SYMB_UID){
-			echo 'Please <a href="../profile/index.php?refurl=../references/index.php">login</a>';
 		}
 		else {
 			echo 'You do not have permissions to view this page';

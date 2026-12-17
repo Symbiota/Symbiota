@@ -11,7 +11,6 @@ header('Content-Type: text/html; charset=' . $CHARSET);
 
 // References
 $refid = array_key_exists('refid', $_REQUEST) ? Sanitize::int($_REQUEST['refid']) : 0;
-$formSubmit = array_key_exists('formsubmit', $_POST) ? $_POST['formsubmit'] : '';
 
 $refManager = new ReferenceManager();
 $rArr = Sanitize::out($refManager->getReferenceMetadata($refid));
@@ -20,16 +19,9 @@ $isEditor = false;
 if($IS_ADMIN) $isEditor = true;
 
 $statusStr = '';
-if($isEditor && $formSubmit){
-	if($formSubmit == 'createReference'){
-		$statusStr = $refManager->createReference($_POST);
-		$refid = $refManager->getRefId();
-	}
-	elseif($formSubmit == 'editReference'){
-		$statusStr = $refManager->editReference($_POST);
-	}
+if(isset($_REQUEST['status']) && $_REQUEST['status'] == 'EDIT_SUCCESS'){
+	$statusStr = $LANG['EDIT_SUCCESS'];
 }
-
 ?>
 <!DOCTYPE html>
 <html lang="<?= $LANG_TAG ?>">
@@ -44,6 +36,7 @@ if($isEditor && $formSubmit){
 		<script src="<?= $CLIENT_ROOT ?>/js/jquery-ui.min.js"></script>
 		<style>
 			.img-icon{ width:1.1em }
+			.status-msg{ color: green; font-weight: bold; }
 		</style>
 	</head>
 	<body>
@@ -56,17 +49,16 @@ if($isEditor && $formSubmit){
 			<a href='index.php'><b><?= $LANG['REF_LIST'] ?></b></a> &gt;&gt;
 			<b><?= $LANG['REF'] . ': ' . $refid ?></b>
 		</div>
-		<?php
-		if($statusStr){
-			?>
-			<div class="status-msg">
-				<?= Sanitize::outString($statusStr) ?>
-			</div>
-			<?php
-		}
-		?>
-
 		<div role="main" id="innertext">
+			<?php
+			if($statusStr){
+				?>
+				<div class="status-msg">
+					<?= Sanitize::outString($statusStr) ?>
+				</div>
+				<?php
+			}
+			?>
 			<?php $refTitle = 'Reference #' . $refid . ': ' . $rArr['title'];  ?>
 			<h1 class="page-heading screen-reader-only"><?= $refTitle ?></h1>
 			<h2><?= $refTitle ?></h2>

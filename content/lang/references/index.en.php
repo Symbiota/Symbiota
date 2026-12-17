@@ -5,6 +5,7 @@ Language: English
 ------------------
 */
 
+
 $LANG['ADD'] = 'Add';
 $LANG['ADD_CHECKLIST'] = 'Add Checklist By Name:';
 $LANG['ADD_COLLECTION'] = 'Add Collection By Name:';
@@ -16,6 +17,11 @@ $LANG['ALL_IDS'] = 'All Identifiers';
 $LANG['ASSOC_REC_RES'] = 'Documents et ressources associés';
 $LANG['BATCH_ADD_DESC'] = 'Batch add multiple occurrences by entering a list of catalog numbers on separate lines or delimited by commas.';
 $LANG['BATCH_ADD_OCC'] = 'Batch add occurrences';
+$LANG['BATCH_SUCCESS'] = 'specimens processed successfully';
+$LANG['BATCH_MISSING'] = 'Unable to locate following catalog numbers';
+$LANG['BATCH_DUPLICATE'] = 'Duplicates skipped';
+$LANG['BATCH_MULTIPLE'] = 'Multiple matches found';
+$LANG['BATCH_ERROR'] = 'Errors';
 $LANG['BIB_CIT_REQ'] = 'Bibliographic Citation (required):';
 $LANG['CATALOG_NUMBER'] = 'Catalog Number';
 $LANG['CHECKLISTS'] = 'Checklists';
@@ -39,6 +45,10 @@ $LANG['DELETE_SELECTED_OCC'] = 'Delete Links to Selected Occurrences';
 $LANG['DESCRIPTION'] = 'Description:';
 $LANG['DOI_NOT_FOUND'] = 'Reference not found, ensure that you are using the full DOI and not a URL';
 $LANG['DOI_PLACEHOLDER'] = 'Enter DOI (e.g. 10.1000/xyz123)';
+$LANG['EDIT_ERROR'] = 'Error completing action';
+$LANG['EDIT_LINK_DELETE_SUCCESS'] = 'Success deleting reference link';
+$LANG['EDIT_LINK_SUCCESS'] = 'records linked succcessfully';
+$LANG['EDIT_SUCCESS'] = 'Record edit succcessful';
 $LANG['ENTER_DOI'] = 'Enter a DOI';
 $LANG['FETCH'] = 'Fetch';
 $LANG['FETCH_ERROR'] = 'Error fetching DOI data';
@@ -73,11 +83,21 @@ $LANG['REF'] = "Reference";
 $LANG['REF_DETAILS'] = 'Reference Details';
 $LANG['REF_LIST'] = 'Reference Listing';
 $LANG['REF_TYPE'] = 'Reference Type:';
+$LANG['REF_TYPE_JOURNAL'] = 'Journal Article';
+$LANG['REF_TYPE_BOOK'] = 'Book';
+$LANG['REF_TYPE_CHAPTER'] = 'Book Chapter';
+$LANG['REF_TYPE_PROCEEDINGS'] = 'Proceedings Article';
+$LANG['REF_TYPE_POSTED'] = 'Posted Content (Preprint, etc.)';
+$LANG['REF_TYPE_REPORT'] = 'Report';
+$LANG['REF_TYPE_DATASET'] = 'Dataset';
+$LANG['REF_TYPE_PEER_REVIEW'] = 'Peer Review';
+$LANG['REF_TYPE_GRANT'] = 'Grant';
 $LANG['REFERENCES'] = 'References';
 $LANG['RIGHTS'] = 'Rights:';
 $LANG['SAMPLE_LISTING'] = 'Sample Listing';
 $LANG['SAVE_EDITS'] = 'Save Edits';
-$LANG['SEARCH_TAXON'] = 'Search Taxon:';
+$LANG['SEARCH_DB'] = 'Search database';
+$LANG['SEARCH_TAXON'] = 'Search Taxon';
 $LANG['SELECT_CHECKLIST'] = 'Select Checklist';
 $LANG['SELECT_COLLECTION'] = 'Select Collection';
 $LANG['SELECT_DATASET'] = 'Select Dataset';

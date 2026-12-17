@@ -7,7 +7,7 @@ header('Content-Type: application/json');
 $term = trim($_GET['term'] ?? '');
 $type = $_GET['type'] ?? '';
 
-if(strlen($term) < 2){
+if(!$SYMB_UID || strlen($term) < 2){
     echo json_encode([]);
     exit;
 }
