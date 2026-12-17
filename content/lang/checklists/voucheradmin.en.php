@@ -75,7 +75,6 @@ $LANG['FULLSPECLISTVOUCHER'] = 'Download full species list with linked vouchers 
 $LANG['VOUCHERONLY'] = 'Download linked occurrence vouchers only (DwC-A, CSV, Tab-delimited)';
 $LANG['LISTALLVOUCHERS'] = 'List all linked vouchers';
 $LANG['FULLSPECLISTALLOCCUR'] = 'List occurrences matching search terms';
-$LANG['PENSOFT_XLSX_EXPORT'] = 'Pensoft Excel Export';
 $LANG['CHECKIDNOTSET'] = 'Checklist identifier not set';
 $LANG['NOADMINPERM'] = 'You do not have administrative permission for this checklist';
 $LANG['DELETEVARIABLES'] = 'Delete Query Variables';

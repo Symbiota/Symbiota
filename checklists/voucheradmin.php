@@ -322,7 +322,6 @@ if($clid && $isEditor){
 				<div style="margin:10px 5px;"><?php echo $LANG['ADDITIONAL'];?>.</div>
 				<ul>
 					<li><a href="voucherreporthandler.php?rtype=fullcsv&clid=<?= $clid ?>"><?= $LANG['FULLSPECLIST'] ?></a></li>
-					<!--  <li><a href="voucherreporthandler.php?rtype=pensoftxlsx&clid=<?= $clid ?>" target="_blank"><?= $LANG['PENSOFT_XLSX_EXPORT'] ?></a></li> -->
 					<?php
 					$termArr = $clManager->getQueryVariableArr();
 					$vouchersExist = $clManager->vouchersExist();

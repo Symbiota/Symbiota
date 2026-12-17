@@ -31,7 +31,7 @@ class DwcArchiverCore extends Manager{
 	protected $serverDomain;
 	private $dwcaOutputUrl;
 
-	private $schemaType = 'dwc';			//dwc, symbiota, backup, coge, pensoft
+	private $schemaType = 'dwc';			//dwc, symbiota, backup, coge
 	private $limitToGuids = false;			//Limit output to only records with GUIDs
 	private $extended = 0;
 	private $delimiter = ',';
@@ -896,11 +896,11 @@ class DwcArchiverCore extends Manager{
 
 		$occCnt = 1;
 		$termArr = $this->occurrenceFieldArr['terms'];
-		if ($this->schemaType == 'dwc' || $this->schemaType == 'pensoft') {
+		if ($this->schemaType == 'dwc') {
 			unset($termArr['eventDate2']);
 			unset($termArr['recordSecurity']);
 		}
-		if ($this->schemaType == 'dwc' || $this->schemaType == 'pensoft' || $this->schemaType == 'backup') {
+		if ($this->schemaType == 'dwc' || $this->schemaType == 'backup') {
 			unset($termArr['collID']);
 		}
 		foreach ($termArr as $v) {
@@ -1535,10 +1535,6 @@ class DwcArchiverCore extends Manager{
 				if($rs = $stmt->get_result()){
 					$urlPathPrefix = $this->serverDomain . $GLOBALS['CLIENT_ROOT'] . (substr($GLOBALS['CLIENT_ROOT'], -1) == '/' ? '' : '/');
 					$typeArr = null;
-					if ($this->schemaType == 'pensoft') {
-						$typeArr = array('Other material', 'Holotype', 'Paratype', 'Isotype', 'Isoparatype', 'Isolectotype', 'Isoneotype', 'Isosyntype');
-						//$typeArr = array('Other material', 'Holotype', 'Paratype', 'Hapantotype', 'Syntype', 'Isotype', 'Neotype', 'Lectotype', 'Paralectotype', 'Isoparatype', 'Isolectotype', 'Isoneotype', 'Isosyntype');
-					}
 					/*
 					 $pubID = 0;
 					 if($this->publicationGuid && $this->requestPortalGuid){
@@ -1555,7 +1551,7 @@ class DwcArchiverCore extends Manager{
 					//Set access statistics
 					if ($this->isPublicDownload) {
 						if ($this->schemaType == 'dwc' || $this->schemaType == 'symbiota') {
-							//Don't count if dl is backup, GeoLocate transfer, or pensoft
+							//Don't count if dl is backup or GeoLocate transfer
 							$statsManager->insertDownloadOccurrences($occurAccessID, $this->exportID);
 						}
 					}
@@ -1616,35 +1612,6 @@ class DwcArchiverCore extends Manager{
 							}
 							unset($r['eventDate2']);
 						}
-						elseif ($this->schemaType == 'pensoft') {
-							unset($r['recordSecurity']);
-							unset($r['collID']);
-							if ($r['typeStatus']) {
-								$typeValue = strtolower($r['typeStatus']);
-								$typeInvalid = true;
-								$invalidText = '';
-								foreach ($typeArr as $testStr) {
-									if ($typeValue == strtolower($testStr)) {
-										$typeInvalid = false;
-										break;
-									} elseif (stripos($typeValue, $testStr)) {
-										$invalidText = $r['typeStatus'];
-										$r['typeStatus'] = $testStr;
-										$typeInvalid = false;
-										break;
-									}
-								}
-								if ($typeInvalid) {
-									$invalidText = $r['typeStatus'];
-									$r['typeStatus'] = 'Other material';
-								}
-								if ($invalidText) {
-									if ($r['occurrenceRemarks']) $invalidText = $r['occurrenceRemarks'] . '; ' . $invalidText;
-									$r['occurrenceRemarks'] = $invalidText;
-								}
-							}
-							else $r['typeStatus'] = 'Other material';
-						}
 						elseif ($this->schemaType == 'backup') unset($r['collID']);
 						if($this->includePaleo){
 							$dwcOccurManager->appendPaleoTerms($r);
@@ -1693,7 +1660,7 @@ class DwcArchiverCore extends Manager{
 	private function getHeaderArr(): array{
 		$headerArr = array();
 		$fieldArr = $this->occurrenceFieldArr['fields'];
-		if ($this->schemaType == 'dwc' || $this->schemaType == 'pensoft') {
+		if ($this->schemaType == 'dwc') {
 			//Remove fields needed for evaluation further in code but are removed before data output
 			unset($fieldArr['recordSecurity']);
 			unset($fieldArr['collID']);
@@ -2341,7 +2308,7 @@ class DwcArchiverCore extends Manager{
 
 	public function setSchemaType($type){
 		//dwc, symbiota, backup, coge
-		if (in_array($type, array('dwc', 'backup', 'coge', 'pensoft'))) {
+		if (in_array($type, array('dwc', 'backup', 'coge'))) {
 			$this->schemaType = $type;
 		} else {
 			$this->schemaType = 'symbiota';
