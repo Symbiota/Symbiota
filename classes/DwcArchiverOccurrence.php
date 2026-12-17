@@ -21,8 +21,7 @@ class DwcArchiverOccurrence extends Manager{
 	}
 
 	public function getOccurrenceArr(){
-		if($this->schemaType == 'pensoft') $this->occurDefArr['fields']['Taxon_Local_ID'] = 'ctl.tid AS Taxon_Local_ID';
-		else $this->occurDefArr['fields']['id'] = 'o.occid';
+		$this->occurDefArr['fields']['id'] = 'o.occid';
 		$this->occurDefArr['terms']['institutionCode'] = 'http://rs.tdwg.org/dwc/terms/institutionCode';
 		$this->occurDefArr['fields']['institutionCode'] = 'IFNULL(o.institutionCode,c.institutionCode) AS institutionCode';
 		$this->occurDefArr['terms']['collectionCode'] = 'http://rs.tdwg.org/dwc/terms/collectionCode';
@@ -320,13 +319,9 @@ class DwcArchiverOccurrence extends Manager{
 		$this->occurDefArr['terms']['references'] = 'http://purl.org/dc/terms/references';
 		$this->occurDefArr['fields']['references'] = '';
 
-		if($this->schemaType == 'pensoft'){
-			$this->occurDefArr['fields']['occid'] = 'o.occid';
-		}
-
 		//Trim out fields depending on schema settings
 		$trimArr = array();
-		if($this->schemaType == 'dwc' || $this->schemaType == 'pensoft'){
+		if($this->schemaType == 'dwc'){
 			$trimArr = array('recordedByID','associatedCollectors','verbatimAttributes','cultivationStatus','securityReason','genericcolumn1','genericcolumn2',
 				'observerUid','processingStatus','duplicateQuantity','labelProject','dateEntered','dateLastModified','sourcePrimaryKey-dbpk');
 			if($this->includePaleo){
@@ -364,7 +359,7 @@ class DwcArchiverOccurrence extends Manager{
 			$this->occurDefArr['fields'] = array_intersect_key($this->occurDefArr['fields'], array_flip($targetArr));
 		}
 
-		if($this->schemaType == 'dwc' || $this->schemaType == 'pensoft'){
+		if($this->schemaType == 'dwc'){
 			$this->occurDefArr['fields']['recordedBy'] = 'CONCAT_WS("; ",o.recordedBy,o.associatedCollectors) AS recordedBy';
 			$this->occurDefArr['fields']['occurrenceRemarks'] = 'CONCAT_WS("; ",x.occurrenceRemarks,o.verbatimAttributes) AS occurrenceRemarks';
 		}

@@ -75,7 +75,6 @@ $LANG['FULLSPECLISTVOUCHER'] = 'Télécharger liste complète des espèces avec 
 $LANG['VOUCHERONLY'] = "Télécharger l'échantillon liés uniquement (DwC-A, CSV, délimité par des tabulations)";
 $LANG['LISTALLVOUCHERS'] = 'Lister tous les bons liés';
 $LANG['FULLSPECLISTALLOCCUR'] = 'Lister les occurrences correspondant aux termes de recherche';
-$LANG['PENSOFT_XLSX_EXPORT'] = 'Exportation Pensoft Excel';
 $LANG['CHECKIDNOTSET'] = 'Identifiant de liste non défini';
 $LANG['NOADMINPERM'] = "Vous n'avez pas d'autorisation administrative pour cette liste";
 $LANG['DELETEVARIABLES'] = 'Supprimer Variables de Requête';

@@ -1,30 +1,23 @@
 <?php
 include_once('../config/symbini.php');
-include_once($SERVER_ROOT.'/classes/ChecklistVoucherPensoft.php');
+include_once($SERVER_ROOT . '/classes/utilities/Sanitize.php');
 
-$clid = $_REQUEST['clid'];
+$clid = Sanitize::int($_REQUEST['clid']);
 $rType = $_REQUEST['rtype'];
-if($rType == 'pensoftxlsx'){
-	$vManager = new ChecklistVoucherPensoft();
-	$vManager->setClid($clid);
-	$vManager->setCollectionVariables();
-	$vManager->downloadPensoftXlsx();
+
+$vManager = new ChecklistVoucherReport();
+$vManager->setClid($clid);
+$vManager->setCollectionVariables();
+if($rType == 'fullcsv'){
+	$vManager->downloadChecklistCsv();
 }
-else{
-	$vManager = new ChecklistVoucherReport();
-	$vManager->setClid($clid);
-	$vManager->setCollectionVariables();
-	if($rType == 'fullcsv'){
-		$vManager->downloadChecklistCsv();
-	}
-	elseif($rType == 'fullvoucherscsv'){
-		$vManager->downloadVoucherCsv();
-	}
-	elseif($rType == 'missingoccurcsv'){
-		$vManager->exportMissingOccurCsv();
-	}
-	elseif($rType == 'problemtaxacsv'){
-		$vManager->exportProblemTaxaCsv();
-	}
+elseif($rType == 'fullvoucherscsv'){
+	$vManager->downloadVoucherCsv();
+}
+elseif($rType == 'missingoccurcsv'){
+	$vManager->exportMissingOccurCsv();
+}
+elseif($rType == 'problemtaxacsv'){
+	$vManager->exportProblemTaxaCsv();
 }
 ?>

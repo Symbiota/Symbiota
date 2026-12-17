@@ -75,7 +75,6 @@ $LANG['FULLSPECLISTVOUCHER'] = 'Descargar el listado de especies completo con vo
 $LANG['VOUCHERONLY'] = 'Descargar les vouchers vinculados solomente (DwC-A, CSV, Tab-delimited)';
 $LANG['LISTALLVOUCHERS'] = 'Listar todos los vales vinculados';
 $LANG['FULLSPECLISTALLOCCUR'] = 'Listar las coincidencias con los términos de búsqueda';
-$LANG['PENSOFT_XLSX_EXPORT'] = 'Listado de especies en el formato del Pensoft';
 $LANG['CHECKIDNOTSET'] = 'Identificador de listado de Comprobación no establecido';
 $LANG['NOADMINPERM'] = 'Usted no tiene permiso administrativo para esta lista de Comprobación';
 $LANG['DELETEVARIABLES'] = 'Eliminar Variables de Consulta';
