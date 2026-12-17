@@ -121,6 +121,16 @@ if(!$traitID) header('Location: index.php');
 			toggle('statecodeplus-'+statecodeId);
 		}
 
+		function updateUnits(obj){
+			var unitObj = document.getElementById("units");
+			if(obj.value == "NU"){
+				unitObj.style.display = "block";
+			}
+			else{
+				unitObj.style.display = "none";
+			}
+		}
+
 	</script>
 	<style>
 		.icon-img{ width: 1.1em }
@@ -174,14 +184,14 @@ if(!$traitID) header('Location: index.php');
 							<div style="padding-top:8px;float:left;">
 								<div style="float:left;">
 									<label for="type"><?= $LANG['TYPE'] ?></label><br />
-									<select id="type" name="traitType" style="width:180px;">
-										<option value="UM" <?= ($traitArr['traitType'] === 'UM') ? 'selected' : '' ?>>UM</option>
-										<option value="OM" <?= ($traitArr['traitType'] === 'OM') ? 'selected' : '' ?>>OM</option>
-										<option value="TF" <?= ($traitArr['traitType'] === 'TF') ? 'selected' : '' ?>>TF</option>
-										<option value="NU" <?= ($traitArr['traitType'] === 'NU') ? 'selected' : '' ?>>NU</option>
+									<select id="type" name="traitType" style="width:14rem;" onchange="updateUnits(this);">
+										<option value="UM" <?= ($traitArr['traitType'] === 'UM') ? 'selected' : '' ?>>Unordered Multistate</option>
+										<option value="OM" <?= ($traitArr['traitType'] === 'OM') ? 'selected' : '' ?>>Ordered Multistate</option>
+										<option value="TF" <?= ($traitArr['traitType'] === 'TF') ? 'selected' : '' ?>>True/False</option>
+										<option value="NU" <?= ($traitArr['traitType'] === 'NU') ? 'selected' : '' ?>>Numeric</option>
 									</select>
 								</div>
-								<div id="units" style="margin-left:15px;float:left;">
+								<div id="units" style="margin-left:15px;float:left;display:<?= ((($traitArr['traitType']=='NU'))?'block':'none') ?>;">
 									<label for="units"><?= $LANG['UNITS'] ?></label><br />
 									<input type="text" id="units" name="units" maxlength="45" style="width:100px;" value="<?= Sanitize::outString($traitArr['units']) ?>" />
 								</div>

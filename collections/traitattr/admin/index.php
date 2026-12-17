@@ -67,10 +67,10 @@ if($IS_ADMIN || array_key_exists("KeyAdmin",$USER_RIGHTS)){
 								<div>
 									<label for="traittype"><?= $LANG['TYPE'] ?>:</label>
 									<select id="traittype" name="traittype" >
-										<option value="UM">UM</option>
-										<option value="OM">OM</option>
-										<option value="TF">TF</option>
-										<option value="NU">NU</option>
+										<option value="UM">Unordered Multistate</option>
+										<option value="OM">Ordered Multistate</option>
+										<option value="TF">True/False</option>
+										<option value="NU">Numeric</option>
 									</select>
 								</div>
 								<div>
