@@ -91,18 +91,6 @@ if($IS_ADMIN || array_key_exists("KeyAdmin",$USER_RIGHTS)){
 							</div>
 							<div class="flex-form">
 								<div>
-									<label for="description"><?= $LANG['DESCRIPTION'] ?>:</label>
-									<input type="text" id="description" name="description" autocomplete="off" maxlength="255" />
-								</div>
-								<div>
-									<label for="refurl"><?= $LANG['REF_URL'] ?>:</label>
-									<input type="text" id="refurl" name="refurl" autocomplete="off" maxlength="255" />
-								</div>
-								<div>
-									<label for="notes"><?= $LANG['NOTES'] ?>:</label>
-									<input type="text" id="notes" name="notes" autocomplete="off" maxlength="255" />
-								</div>
-								<div>
 								<label for="dynamicproperties"><?= $LANG['INPUT_TYPE'] ?>:</label>
 									<select id="dynamicproperties" name="dynamicproperties">
 										<option value="radio"><?= $LANG['RADIO_BTN'] ?></option>
@@ -115,10 +103,24 @@ if($IS_ADMIN || array_key_exists("KeyAdmin",$USER_RIGHTS)){
 									<input type="hidden" name="isPublic" value="0"/>
 									<input type="checkbox" id="isPublic" name="isPublic" value="1" checked/>
 								</div>
-								<div style="padding-top:4px;"">
+								<div style="padding-top:4px;">
 									<label for="includeInSearch"><?= $LANG['IN_SEARCH'] ?>:</label>
 									<input type="hidden" name="includeInSearch" value="0"/>
 									<input type="checkbox" id="includeInSearch" name="includeInSearch" value="1" checked/>
+								</div>
+								<div style="padding-top:4px;display:flex;flex:1;gap:5px;">
+									<label for="refurl"><?= $LANG['REF_URL'] ?>:</label>
+									<input type="text" id="refurl" name="refurl" autocomplete="off" maxlength="255" style="flex:1;" />
+								</div>
+							</div>
+							<div class="flex-form">
+								<div style="display:flex;align-items:flex-start;gap:5px;flex:1;">
+									<label for="description"><?= $LANG['DESCRIPTION'] ?>:</label>
+									<textarea type="text" id="description" name="description" autocomplete="off" maxlength="255" style="flex:1;" /></textarea>
+								</div>
+								<div style="display:flex;align-items:flex-start;gap:5px;flex:1;">
+									<label for="notes"><?= $LANG['NOTES'] ?>:</label>
+									<input type="text" id="notes" name="notes" autocomplete="off" maxlength="255" style="flex:1;"/>
 								</div>
 							</div>
 							<div style="width:100%;padding-top:6px;">
