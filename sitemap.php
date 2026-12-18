@@ -86,6 +86,7 @@ if(!$schemaVersion){
 					<?php
 				}
 				?>
+				<li><a href="references/index.php"><?= $LANG['REFERENCES'] ?></a></li>
 				<li><a href="taxa/taxonomy/taxonomydisplay.php"><?= $LANG['TAXTREE'] ?></a></li>
 				<li><a href="taxa/taxonomy/taxonomydynamicdisplay.php"><?= $LANG['DYNTAXTREE'] ?></a></li>
 			</ul>
@@ -118,12 +119,6 @@ if(!$schemaVersion){
 			</div>
 			<ul>
 				<li><a href="collections/datasets/publiclist.php"><?= $LANG['ALLPUBDAT'] ?></a></li>
-			</ul>
-			<div id="references">
-				<h2><?= $LANG['REFERENCES'] ?></h2>
-			</div>
-			<ul>
-				<li><a href="references/index.php"><?= $LANG['ALLPUBREF'] ?></a></li>
 			</ul>
 			<div id="dynamiclists"><h2><?= $LANG['DYNAMIC'] ?></h2></div>
 			<ul>

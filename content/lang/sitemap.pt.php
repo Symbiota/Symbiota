@@ -59,6 +59,7 @@ $LANG['TAXONPROF'] = 'Página de Perfil do Táxon';
 $LANG['THEFOLLOWINGSPEC'] = 'Os seguintes recursos de edição da página de perfil de espécie também estão disponíveis para os editores através de um            link de edição localizado no canto superior direito de cada página de perfil de espécie.';
 $LANG['NOTAUTHOTAXONPAGE'] = 'Você ainda não está autorizado a editar o Perfil do Táxon';
 $LANG['TAXONOMY'] = 'Taxonomia';
+$LANG['REFERENCES'] = 'Referências';
 $LANG['TAXTREE'] = 'Visualizador da Árvore Taxonômica';
 $LANG['DYNTAXTREE'] = 'Explorador de Taxonomia';
 $LANG['EDITTAXPL'] = 'Editar Posicionamento Taxonômico (usar';
@@ -100,6 +101,4 @@ $LANG['DATASETS'] = 'Conjuntos de dados';
 $LANG['ALLPUBDAT'] = 'Todos os Conjuntos de Dados Visíveis Publicamente';
 $LANG['DATMANPAG'] = 'Página de Gerenciamento de Conjunto de Dados';
 $LANG['DATA_AUTHORIZED_TO_EDIT'] = 'conjuntos de dados yo você está autorizado a editar';
-$LANG['REFERENCES'] = 'Referências';
-$LANG['ALLPUBREF'] = 'Todas as referências';
 ?>

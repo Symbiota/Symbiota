@@ -178,7 +178,7 @@ if($isEditor && $formSubmit){
 		});
 
 	    function validateAddRefLink(f){
-	    	if(f.search-term.value != "" && f.targetid.value == ""){
+	    	if(f.searchterm.value != "" && f.targetid.value == ""){
 	    		alert("Please select a item from the pick list");
 	    		return false;
 	    	}
@@ -197,6 +197,10 @@ if($isEditor && $formSubmit){
 		fieldset legend { font-weight: bold; }
 		label{ font-weight: bold; display: block; }
 		input select textarea{ margin: 0px }
+
+		.img-icon{ width: 1.1em }
+		.btn-icon{ background-color: #F3F4F6 }
+		.btn-icon:hovor{ background-color: #E7E5E4 }
 
 		.fieldGroupDiv {
 			clear:both;
@@ -241,7 +245,13 @@ if($isEditor && $formSubmit){
 		?>
 	</div>
 	<div role="main" id="innertext">
-		<h1 class="page-heading screen-reader-only"><?= $LANG['REF'] . ' #' . $refid ?></h1>
+		<?php
+		$refArr = [];
+		if($refid) $refArr = Sanitize::out($refManager->getRefArr($refid));
+		$refTitle = $LANG['REF'] . ' #' . $refid . ': ' . $refArr['title'];
+		?>
+		<h1 class="page-heading screen-reader-only"><?= $refTitle ?></h1>
+		<h2><?= $refTitle ?></h2>
 		<?php
 		if($isEditor){
 			if($statusStr){
@@ -251,8 +261,6 @@ if($isEditor && $formSubmit){
 				</div>
 				<?php
 			}
-			$refArr = [];
-			if($refid) $refArr = Sanitize::out($refManager->getRefArr($refid));
 			?>
 			<div id="tabs" style="margin:0px;">
 				<ul>
@@ -378,6 +386,29 @@ if($isEditor && $formSubmit){
 					?>
 					<div id='refocc-div'>
 						<div>
+							<fieldset>
+								<legend><?= $LANG['BATCH_ADD_OCC'] ?></legend>
+								<form name="batchaddform" action="refdetails.php" method="post">
+									<div class="field-div">
+										<div class="info-div"><?= $LANG['BATCH_ADD_DESC'] ?></div>
+										<textarea name="catalogNumbers" cols="6" style="width:700px"></textarea>
+									</div>
+									<div class="field-div">
+										<label>Target:</label>
+										<span style="margin-left: 5px"><input name="targetidentifier" type="radio" value="allid" /> <?= $LANG['ALL_IDS'] ?></span>
+										<span style="margin-left: 5px"><input name="targetidentifier" type="radio" value="catnum" checked /> <?= $LANG['CATALOG_NUMBER'] ?></span>
+										<span style="margin-left: 5px"><input name="targetidentifier" type="radio" value="other" /> <?= $LANG['OTHER_CATNUMS'] ?></span>
+									</div>
+									<div class="field-div">
+										<input name="refid" type="hidden" value="<?= $refid ?>" />
+										<div style="float:left;margin-top:15px;margin-left:15px">
+											<button name="formsubmit" type="submit" value="batchAddOccurrences"><?= $LANG['ADD_OCC'] ?></button>
+										</div>
+									</div>
+								</form>
+							</fieldset>
+						</div>
+						<div>
 							<form name="sampleListingForm" method="post" action="refdetails.php">
 								<fieldset id="samplePanel">
 									<legend><?= $LANG['SAMPLE_LISTING'] ?></legend>
@@ -441,29 +472,6 @@ if($isEditor && $formSubmit){
 								</fieldset>
 							</form>
 						</div>
-						<div>
-							<fieldset>
-							<legend><?= $LANG['BATCH_ADD_OCC'] ?></legend>
-								<form name="batchaddform" action="refdetails.php" method="post">
-									<div class="field-div">
-										<div class="info-div"><?= $LANG['BATCH_ADD_DESC'] ?></div>
-										<textarea name="catalogNumbers" cols="6" style="width:700px"></textarea>
-									</div>
-									<div class="field-div">
-										<label>Target:</label>
-										<span style="margin-left: 5px"><input name="targetidentifier" type="radio" value="allid" /> <?= $LANG['ALL_IDS'] ?></span>
-										<span style="margin-left: 5px"><input name="targetidentifier" type="radio" value="catnum" checked /> <?= $LANG['CATALOG_NUMBER'] ?></span>
-										<span style="margin-left: 5px"><input name="targetidentifier" type="radio" value="other" /> <?= $LANG['OTHER_CATNUMS'] ?></span>
-									</div>
-									<div class="field-div">
-										<input name="refid" type="hidden" value="<?= $refid ?>" />
-										<div style="float:left;margin-top:15px;margin-left:15px">
-											<button name="formsubmit" type="submit" value="batchAddOccurrences"><?= $LANG['ADD_OCC'] ?></button>
-										</div>
-									</div>
-								</form>
-							</fieldset>
-						</div>
 					</div>
 					<div id="reftaxa-div">
 						<fieldset>
@@ -478,12 +486,12 @@ if($isEditor && $formSubmit){
 										foreach($refTaxaArr as $k => $v){
 											?>
 											<li style="display:flex; align-items:center; gap:6px;">
-												<a href="../taxa/index.php?taxon=<?= $k?>" target="_blank"><?= Sanitize::outString($v) ?></a>
+												<a href="../taxa/index.php?taxon=<?= $k ?>" target="_blank"><?= Sanitize::outString($v) ?></a>
 												<form method="post" action="refdetails.php" style="margin:0;">
 													<input type="hidden" name="refid" value="<?= $refid ?>">
 													<input type="hidden" name="targetid" value="<?= $k ?>">
 													<input type="hidden" name="type" value="taxon">
-													<button type="submit" name="formsubmit" value="deletereflink" onclick="return confirm('<?= $LANG['CONFIRM_DELETE_LINK'] ?>')">
+													<button type="submit" name="formsubmit" value="deletereflink" onclick="return confirm('<?= $LANG['CONFIRM_DELETE_LINK'] ?>')" class="btn-icon">
 														 <img src="../images/del.png" class="img-icon">
 													</button>
 												</form>
@@ -507,7 +515,7 @@ if($isEditor && $formSubmit){
 							<legend><?= $LANG['ADD_TAXON'] ?></legend>
 								<div>
 									<label><?= $LANG['SEARCH_TAXON'] ?>:</label>
-									<input id="taxa" name="search-term" type="text" placeholder="<?= $LANG['SEARCH_DB'] ?>..." style="width:350px;" required>
+									<input id="taxa" name="searchterm" type="text" placeholder="<?= $LANG['SEARCH_DB'] ?>..." style="width:350px;" required>
 									<input id="taxa_targetid" name="targetid" type="text">
 								</div>
 								<div style="margin-top:12px;">
@@ -523,10 +531,10 @@ if($isEditor && $formSubmit){
 							<fieldset>
 								<legend><?= $LANG['CHECKLISTS'] ?></legend>
 								<div style="width:100%;">
-									<form name='checklistform' id='checklistform' action='refdetails.php' method='post' onsubmit="validateAddRefLink(this)">
+									<form name='checklistform' id='checklistform' action='refdetails.php' method='post' onsubmit="return validateAddRefLink(this)">
 										<div>
 											<label><?= $LANG['ADD_CHECKLIST'] ?></label>
-											<input name="search-term" type="text" id="checklist_search" placeholder="<?= $LANG['SEARCH_DB'] ?>..." style="width:300px;" required>
+											<input name="searchterm" type="text" id="checklist_search" placeholder="<?= $LANG['SEARCH_DB'] ?>..." style="width:300px;" required>
 											<input id="checklist_targetid" name="targetid" type="hidden" >
 										</div>
 										<div>
@@ -546,12 +554,12 @@ if($isEditor && $formSubmit){
 												foreach($refChecklistArr as $k => $v){
 													?>
 													<li style="display:flex; align-items:center; gap:6px;">
-														<a href="../checklists/checklist.php?clid=<?= $k ?>"><?= Sanitize::outString($v) ?></a>
+														<a href="../checklists/checklist.php?clid=<?= $k ?>" target="_blank"><?= Sanitize::outString($v) ?></a>
 														<form method="post" action="refdetails.php" style="margin:0;">
 															<input type="hidden" name="refid" value="<?= $refid ?>">
 															<input type="hidden" name="targetid" value="<?= $k ?>">
 															<input type="hidden" name="type" value="checklist">
-															<button type="submit" name="formsubmit" value="deletereflink"><img src="../images/del.png" class="img-icon"></button>
+															<button type="submit" name="formsubmit" value="deletereflink" class="btn-icon"><img src="../images/del.png" class="img-icon"></button>
 														</form>
 														<form method="post" action="refdetails.php" style="margin:0;">
 															<input type="hidden" name="refid" value="<?= $refid ?>">
@@ -580,7 +588,7 @@ if($isEditor && $formSubmit){
 								<form name='datasetform' id='datasetform' action='refdetails.php' method='post' onsubmit="return validateAddRefLink(this)">
 									<div>
 										<label><?= $LANG['ADD_DATASET'] ?> </label>
-										<input id="dataset_search" name="search-term" type="text" placeholder="<?= $LANG['SEARCH_DB'] ?>..." style="width:300px;" required>
+										<input id="dataset_search" name="searchterm" type="text" placeholder="<?= $LANG['SEARCH_DB'] ?>..." style="width:300px;" required>
 										<input id="dataset_targetid" name="targetid" type="hidden">
 									</div>
 									<div>
@@ -600,12 +608,12 @@ if($isEditor && $formSubmit){
 											foreach($refDatasetArr as $k => $v){
 												?>
 												<li style="display:flex; align-items:center; gap:6px;">
-													<a href="../collections/datasets/datasetmanager.php?datasetid=<?= $k ?>"><?= Sanitize::outString($v) ?></a>
+													<a href="../collections/datasets/datasetmanager.php?datasetid=<?= $k ?>" target="_blank"><?= Sanitize::outString($v) ?></a>
 													<form method="post" action="refdetails.php" style="margin:0;">
 														<input type="hidden" name="refid" value="<?= $refid ?>">
 														<input type="hidden" name="targetid" value="<?= $k ?>">
 														<input type="hidden" name="type" value="dataset">
-														<button type="submit" name="formsubmit" value="deletereflink"><img src="../images/del.png" class="img-icon"></button>
+														<button type="submit" name="formsubmit" value="deletereflink" class="btn-icon"><img src="../images/del.png" class="img-icon"></button>
 													</form>
 													<form method="post" action="refdetails.php" style="margin:0;">
 														<input type="hidden" name="refid" value="<?= $refid ?>">
@@ -633,7 +641,7 @@ if($isEditor && $formSubmit){
 								<form name='collectionform' id='collectionform' action='refdetails.php' method='post' onsubmit="return validateAddRefLink(this)">
 									<div>
 										<label><?= $LANG['ADD_COLLECTION'] ?></label>
-										<input id="collection_search" name="search-term" type="text" placeholder="<?= $LANG['SEARCH_DB'] ?>..." style="width:300px;" required>
+										<input id="collection_search" name="searchterm" type="text" placeholder="<?= $LANG['SEARCH_DB'] ?>..." style="width:300px;" required>
 										<input name="targetid" id="collection_targetid" type="hidden">
 									</div>
 									<div>
@@ -653,12 +661,12 @@ if($isEditor && $formSubmit){
 											foreach($refCollArr as $k => $v){
 												?>
 												<li style="display:flex; align-items:center; gap:6px;">
-													<a href="../collections/misc/collprofiles.php?collid=<?= $k ?>"><?= Sanitize::outString($v) ?></a>
+													<a href="../collections/misc/collprofiles.php?collid=<?= $k ?>" target="_blank"><?= Sanitize::outString($v) ?></a>
 													<form method="post" action="refdetails.php" style="display:inline;margin:0;padding:0;">
 														<input type="hidden" name="refid" value="<?= $refid ?>">
 														<input type="hidden" name="targetid" value="<?= $k ?>">
 														<input type="hidden" name="type" value="collection">
-														<button type="submit" name="formsubmit" value="deletereflink" onclick="return confirm('<?= $LANG['CONFIRM_DELETE_LINK'] ?>')"><img src="../images/del.png" class="img-icon"></button>
+														<button type="submit" name="formsubmit" value="deletereflink" onclick="return confirm('<?= $LANG['CONFIRM_DELETE_LINK'] ?>')" class="btn-icon"><img src="../images/del.png" class="img-icon"></button>
 													</form>
 												</li>
 												<?php

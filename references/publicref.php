@@ -58,8 +58,8 @@ if(isset($_REQUEST['status']) && $_REQUEST['status'] == 'EDIT_SUCCESS'){
 				</div>
 				<?php
 			}
+			$refTitle = 'Reference #' . $refid . ': ' . $rArr['title'];
 			?>
-			<?php $refTitle = 'Reference #' . $refid . ': ' . $rArr['title'];  ?>
 			<h1 class="page-heading screen-reader-only"><?= $refTitle ?></h1>
 			<h2><?= $refTitle ?></h2>
 			<?php

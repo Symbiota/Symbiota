@@ -59,6 +59,7 @@ $LANG['TAXONPROF'] = 'Taxon Profile Page';
 $LANG['THEFOLLOWINGSPEC'] = 'The following Species Profile page editing features are also available to editors via an editing link located in the upper right of each Species Profile page.';
 $LANG['NOTAUTHOTAXONPAGE'] = 'You are not yet authorized to edit the Taxon Profile';
 $LANG['TAXONOMY'] = 'Taxonomy';
+$LANG['REFERENCES'] = 'References';
 $LANG['TAXTREE'] = 'Taxonomic Tree Viewer';
 $LANG['DYNTAXTREE'] = 'Taxonomy Explorer';
 $LANG['EDITTAXPL'] = 'Edit Taxonomic Placement (use';
@@ -100,6 +101,4 @@ $LANG['DATASETS'] = 'Datasets';
 $LANG['ALLPUBDAT'] = 'All Publicly Viewable Datasets';
 $LANG['DATMANPAG'] = 'Dataset Management Page';
 $LANG['DATA_AUTHORIZED_TO_EDIT'] = 'datasets you are authorized to edit';
-$LANG['REFERENCES'] = 'References';
-$LANG['ALLPUBREF'] = 'All References';
 ?>
