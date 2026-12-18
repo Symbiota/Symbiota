@@ -1357,7 +1357,7 @@ function getCookie(cName) {
 function autocompleteTagNames() {
   $(".idNameInput").autocomplete({
     minLength: 0,
-    autoFocus: true,
+    autoFocus: false,
     source: function( request, response ) {
       let collId = document.fullform.collid.value;
       $.ajax({

@@ -467,16 +467,17 @@ class RpcOccurrenceEditor extends RpcBase{
 	// Autocomplete for otherCatalogNumbers tagNames
 	public function getTagName($collid, $term){
 		$retArr = array();
+		$term = $term . '%';
 		$sql = 'SELECT DISTINCT id.identifiername
 			FROM omoccuridentifiers id INNER JOIN omoccurrences occ ON id.occid = occ.occid
-			WHERE occ.collid = ? AND id.identifiername LIKE CONCAT( ?, "%")
+			WHERE occ.collid = ? AND id.identifiername LIKE ?
 			ORDER BY id.identifiername';
 		if($stmt = $this->conn->prepare($sql)){
 			if($stmt->bind_param('is', $collid, $term)){
 				$stmt->execute();
 				$stmt->bind_result($name);
 				while($stmt->fetch()){
-					array_push($retArr, $name);
+					$retArr[] = $name;
 				}
 				$stmt->close();
 			}
