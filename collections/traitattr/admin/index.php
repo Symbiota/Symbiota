@@ -16,6 +16,8 @@ $traitManager = new OccurrenceTraitAdmin();
 
 $traitList = $traitManager->getTraitArr(null, ['projectGroup ASC', 'traitName ASC']);
 $groupArr = $traitManager->getProjectGroups();
+$stateArr = $traitManager->getStateArr();
+$dependArr = $traitManager->getDepArr();
 
 $isEditor = false;
 if($IS_ADMIN || array_key_exists("KeyAdmin",$USER_RIGHTS)){
@@ -130,37 +132,64 @@ if($IS_ADMIN || array_key_exists("KeyAdmin",$USER_RIGHTS)){
 					</form>
 				</div>
 				<div id="traitList" style="padding-left:10px;">
-					<?php
-					if($traitList){
-						foreach($groupArr as $group) {
-							echo '<h2>' . Sanitize::outString($group['projectGroup']) . '</h2><ul>';
-							foreach ($traitList as $trait){
-								if ($trait['projectGroup'] === $group['projectGroup'])
-								echo '<li><a href="traitdetails.php?traitid=' . $trait['traitID'] . '">' . $trait['traitName'] . '</a></li>';
+				<?php
+					if ($traitList) {
+						$statesByTrait = [];
+						foreach ($stateArr as $state) {
+							$statesByTrait[$state['traitid']][] = $state;
+						}
+						$dependenciesByState = [];
+						foreach ($dependArr as $dependency) {
+							$dependenciesByState[$dependency['parentstateid']][] = $dependency;
+						}
+						$traitsByID = [];
+						foreach ($traitList as $trait) {
+							$traitsByID[$trait['traitID']] = $trait;
+						}
+
+						$groups = $groupArr;
+						$groups[] = ['projectGroup' => ''];
+
+						foreach ($groups as $group) {
+							$groupName = $group['projectGroup'];
+
+							echo '<h2>' . (empty($groupName) ? $LANG['NO_GRP_ASSSIGNED'] : Sanitize::outString($groupName)) . '</h2><ul>';
+
+							foreach ($traitList as $trait) {
+								if (($trait['projectGroup'] ?? '') !== $groupName) {
+									continue;
+								}
+								echo '<li><a href="traitdetails.php?traitid=' . (int)$trait['traitID'] . '">' . Sanitize::outString($trait['traitName']) . '</a>';
+
+								if (!empty($statesByTrait[$trait['traitID']])) {
+									echo '<ul>';
+									foreach ($statesByTrait[$trait['traitID']] as $state) {
+										echo '<li>' . Sanitize::outString($state['statename']);
+
+										if (!empty($dependenciesByState[$state['stateid']])) {
+											echo '<ul>';
+											foreach ($dependenciesByState[$state['stateid']] as $dep) {
+												$depTrait = $traitsByID[$dep['traitID']] ?? null;
+												if ($depTrait) {
+													echo '<li><a href="traitdetails.php?traitid=' . (int)$depTrait['traitID'] . '">' . Sanitize::outString($depTrait['traitName']) . '</a></li>';
+												}
+											}
+											echo '</ul>';
+										}
+										echo '</li>';
+									}
+									echo '</ul>';
+								}
+								echo '</li>';
 							}
 							echo '</ul>';
 						}
-						echo '<h2>'. $LANG['NO_GRP_ASSSIGNED'] . '</h2><ul>';
-						foreach ($traitList as $trait){
-							if (empty($trait['projectGroup'])) {
-								echo '<li><a href="traitdetails.php?traitid=' . $trait['traitID'] . '">' . $trait['traitName'] . '</a></li>';
-							}
-						}
-						echo '</ul>';
-					}
-					else{
+					} else {
 						echo '<div style="font-weight:bold;font-size:120%;">' . $LANG['NO_TRAITS'] . '</div>';
 					}
-					?>
-				</div>
-			</div>
-			<?php
-		}
-		else{
-			echo '<h2>' . $LANG['NO_AUTH'] .'</h2>';
 		}
 		?>
-	</div>
+		</div>
 	<?php
 	include($SERVER_ROOT.'/includes/footer.php');
 	?>

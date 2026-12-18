@@ -77,6 +77,11 @@ class OmOccurrenceTraits extends DataCore{
 			'sortseq' => 'i', 'modifiedUid' => 'i', 'datelastmodified' => 'd', 'createdUid' => 'i');
 	}
 
+	public function getStateArr($conditionArr = null, $orderByArr = null){
+		$this->setTraitStateMap();
+		return $this->getRecordArr('tmstates', $conditionArr, $orderByArr);
+	}
+
 	public function getTraitStateArr(){
 		$this->setTraitStateMap();
 		$pkArr = array('traitid' => $this->traitID);
@@ -191,6 +196,11 @@ class OmOccurrenceTraits extends DataCore{
 
 	public function setTraitStateDepMap() {
 		$this->fieldMap = array('traitID' => 'pk', 'parentstateid' => 'pk');
+	}
+
+	public function getDepArr($conditionArr = null, $orderByArr = null){
+		$this->setTraitStateDepMap();
+		return $this->getRecordArr('tmtraitdependencies', $conditionArr, $orderByArr);
 	}
 
 	public function getStateDepArr($stateID){
