@@ -6,11 +6,11 @@ if(empty($CAPTCHA_ENDPOINT)){
     exit();
 }
 
-require_once $SERVER_ROOT . '/vendor/capito/src/Cap.php';
-require_once $SERVER_ROOT . '/vendor/capito/src/Interfaces/StorageInterface.php';
-require_once $SERVER_ROOT . '/vendor/capito/src/Storage/FileStorage.php';
-require_once $SERVER_ROOT . '/vendor/capito/src/RateLimiter.php';
-require_once $SERVER_ROOT . '/vendor/capito/src/Exceptions/CapException.php';
+require_once $SERVER_ROOT . '/vendor/capito/cap_php_server/src/Cap.php';
+require_once $SERVER_ROOT . '/vendor/capito/cap_php_server/src/Interfaces/StorageInterface.php';
+require_once $SERVER_ROOT . '/vendor/capito/cap_php_server/src/Storage/FileStorage.php';
+require_once $SERVER_ROOT . '/vendor/capito/cap_php_server/src/RateLimiter.php';
+require_once $SERVER_ROOT . '/vendor/capito/cap_php_server/src/Exceptions/CapException.php';
 
 use Capito\CapPhpServer\Cap;
 use Capito\CapPhpServer\Storage\FileStorage;

@@ -1,0 +1,27 @@
+{
+    "name": "capito/cap_php_server",
+    "description": "Capito Cap PHP Server for cap.js captcha",
+    "keywords": ["captcha", "proof-of-work", "security", "authentication", "spam-protection", "sha256", "rate-limiting", "cap.js"],
+    "type": "library",
+    "license": "Apache-2.0",
+    "authors": [
+        {
+            "name": "capito"
+        }
+    ],
+    "require": {
+        "php": ">=8.0",
+        "ext-json": "*"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^9.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "Capito\\CapPhpServer\\": "src/"
+        }
+    },
+    "config": {
+        "sort-packages": true
+    }
+}
