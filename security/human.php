@@ -1,11 +1,11 @@
 <?php
 include_once('../config/symbini.php');
 include_once($SERVER_ROOT . '/classes/utilities/Language.php');
-include_once($SERVER_ROOT . '/vendor/capito/src/Cap.php');
-include_once($SERVER_ROOT . '/vendor/capito/src/Interfaces/StorageInterface.php');
-include_once($SERVER_ROOT . '/vendor/capito/src/Storage/FileStorage.php');
-include_once($SERVER_ROOT . '/vendor/capito/src/RateLimiter.php');
-include_once($SERVER_ROOT . '/vendor/capito/src/Exceptions/CapException.php');
+include_once($SERVER_ROOT . '/vendor/capito/cap_php_server/src/Cap.php');
+include_once($SERVER_ROOT . '/vendor/capito/cap_php_server/src/Interfaces/StorageInterface.php');
+include_once($SERVER_ROOT . '/vendor/capito/cap_php_server/src/Storage/FileStorage.php');
+include_once($SERVER_ROOT . '/vendor/capito/cap_php_server/src/RateLimiter.php');
+include_once($SERVER_ROOT . '/vendor/capito/cap_php_server/src/Exceptions/CapException.php');
 use Capito\CapPhpServer\Cap;
 use Capito\CapPhpServer\Storage\FileStorage;
 //use Capito\CapPhpServer\Exceptions\CapException;
