@@ -1563,278 +1563,94 @@
                 "operationId": "/api/v2/occurrence",
                 "parameters": [
                     {
-                        "name": "collid",
-                        "in": "query",
-                        "description": "collid - collection identifier (primary key)",
-                        "required": false,
-                        "schema": {
-                            "type": "string"
-                        }
+                        "$ref": "#/components/parameters/collid"
                     },
                     {
-                        "name": "catalogNumber",
-                        "in": "query",
-                        "description": "catalogNumber",
-                        "required": false,
-                        "schema": {
-                            "type": "string"
-                        }
+                        "$ref": "#/components/parameters/catalogNumber"
                     },
                     {
-                        "name": "occurrenceID",
-                        "in": "query",
-                        "description": "occurrenceID global unique identifier (GUID)",
-                        "required": false,
-                        "schema": {
-                            "type": "string"
-                        }
+                        "$ref": "#/components/parameters/occurrenceID"
                     },
                     {
-                        "name": "additionalIdentifier",
-                        "in": "query",
-                        "description": "Additional identifier assigned to occurrence, previousy referenced as dwc:otherCatalogNumbers",
-                        "required": false,
-                        "schema": {
-                            "type": "string"
-                        }
+                        "$ref": "#/components/parameters/additionalIdentifier"
                     },
                     {
-                        "name": "family",
-                        "in": "query",
-                        "description": "family",
-                        "required": false,
-                        "schema": {
-                            "type": "string"
-                        }
+                        "$ref": "#/components/parameters/family"
                     },
                     {
-                        "name": "scientificName",
-                        "in": "query",
-                        "description": "Scientific Name, without authorship",
-                        "required": false,
-                        "schema": {
-                            "type": "string"
-                        }
+                        "$ref": "#/components/parameters/scientificName"
                     },
                     {
-                        "name": "tid",
-                        "in": "query",
-                        "description": "Primary identifier of scientific name (aka tid)",
-                        "required": false,
-                        "schema": {
-                            "type": "integer"
-                        }
+                        "$ref": "#/components/parameters/tid"
                     },
                     {
-                        "name": "includeChildTaxa",
-                        "in": "query",
-                        "description": "Setting to true will include occurrences identified to child taxa (accepted values: true/false or 1/0)",
-                        "required": false,
-                        "schema": {
-                            "type": "boolean",
-                            "default": false
-                        }
+                        "$ref": "#/components/parameters/includeChildTaxa"
                     },
                     {
-                        "name": "recordedBy",
-                        "in": "query",
-                        "description": "Collector/observer of occurrence",
-                        "required": false,
-                        "schema": {
-                            "type": "string"
-                        }
+                        "$ref": "#/components/parameters/recordedBy"
                     },
                     {
-                        "name": "recordedByLastName",
-                        "in": "query",
-                        "description": "Last name of collector/observer of occurrence",
-                        "required": false,
-                        "schema": {
-                            "type": "string"
-                        }
+                        "$ref": "#/components/parameters/recordedByLastName"
                     },
                     {
-                        "name": "recordNumber",
-                        "in": "query",
-                        "description": "Personal number of the collector or observer of the occurrence",
-                        "required": false,
-                        "schema": {
-                            "type": "string"
-                        }
+                        "$ref": "#/components/parameters/recordNumber"
                     },
                     {
-                        "name": "eventDateMin",
-                        "in": "query",
-                        "description": "Date (YYYY-MM-DD) when occurrence was collected or observed, or earliest date if eventDateMax is supplied to produce a range",
-                        "required": false,
-                        "schema": {
-                            "type": "string"
-                        }
+                        "$ref": "#/components/parameters/eventDateMin"
                     },
                     {
-                        "name": "eventDateMax",
-                        "in": "query",
-                        "description": "Last date (YYYY-MM-DD) range that the occurrence was collected or observed.",
-                        "required": false,
-                        "schema": {
-                            "type": "string"
-                        }
+                        "$ref": "#/components/parameters/eventDateMax"
                     },
                     {
-                        "name": "country",
-                        "in": "query",
-                        "description": "country",
-                        "required": false,
-                        "schema": {
-                            "type": "string"
-                        }
+                        "$ref": "#/components/parameters/country"
                     },
                     {
-                        "name": "stateProvince",
-                        "in": "query",
-                        "description": "State / Province, or second level political unit",
-                        "required": false,
-                        "schema": {
-                            "type": "string"
-                        }
+                        "$ref": "#/components/parameters/stateProvince"
                     },
                     {
-                        "name": "county",
-                        "in": "query",
-                        "description": "County / parish, or third level political unit",
-                        "required": false,
-                        "schema": {
-                            "type": "string"
-                        }
+                        "$ref": "#/components/parameters/county"
                     },
                     {
-                        "name": "decimalLatitudeMin",
-                        "in": "query",
-                        "description": "Minimum latitude as a decimal (e.g lower limit of bounding box)",
-                        "required": false,
-                        "schema": {
-                            "type": "number"
-                        }
+                        "$ref": "#/components/parameters/decimalLatitudeMin"
                     },
                     {
-                        "name": "decimalLatitudeMax",
-                        "in": "query",
-                        "description": "Maximum latitude as a decimal (e.g upper limit of bounding box)",
-                        "required": false,
-                        "schema": {
-                            "type": "number"
-                        }
+                        "$ref": "#/components/parameters/decimalLatitudeMax"
                     },
                     {
-                        "name": "decimalLongitudeMin",
-                        "in": "query",
-                        "description": "Minimum longitude as a decimal (e.g lower limit of bounding box)",
-                        "required": false,
-                        "schema": {
-                            "type": "number"
-                        }
+                        "$ref": "#/components/parameters/decimalLongitudeMin"
                     },
                     {
-                        "name": "decimalLongitudeMax",
-                        "in": "query",
-                        "description": "Maximum longitude as a decimal (e.g upper limit of bounding box)",
-                        "required": false,
-                        "schema": {
-                            "type": "number"
-                        }
+                        "$ref": "#/components/parameters/decimalLongitudeMax"
                     },
                     {
-                        "name": "elevationMin",
-                        "in": "query",
-                        "description": "Minimum elevation in meters to nearest integer",
-                        "required": false,
-                        "schema": {
-                            "type": "integer"
-                        }
+                        "$ref": "#/components/parameters/elevationMin"
                     },
                     {
-                        "name": "elevationMax",
-                        "in": "query",
-                        "description": "Maximum elevation in meters to nearest integer",
-                        "required": false,
-                        "schema": {
-                            "type": "integer"
-                        }
+                        "$ref": "#/components/parameters/elevationMax"
                     },
                     {
-                        "name": "depthMin",
-                        "in": "query",
-                        "description": "Minimum depth in meters to nearest integer",
-                        "required": false,
-                        "schema": {
-                            "type": "integer"
-                        }
+                        "$ref": "#/components/parameters/depthMin"
                     },
                     {
-                        "name": "depthMax",
-                        "in": "query",
-                        "description": "Maximum depth in meters to nearest integer",
-                        "required": false,
-                        "schema": {
-                            "type": "integer"
-                        }
+                        "$ref": "#/components/parameters/depthMax"
                     },
                     {
-                        "name": "datasetID",
-                        "in": "query",
-                        "description": "Dataset identifier associated with groups of occurrences. See [https://docs.symbiota.org/User_Guide/Datasets/](https://docs.symbiota.org/User_Guide/Datasets/)",
-                        "required": false,
-                        "schema": {
-                            "type": "string"
-                        }
+                        "$ref": "#/components/parameters/datasetID"
                     },
                     {
-                        "name": "dateLastModifiedMin",
-                        "in": "query",
-                        "description": "Single date that the occurrence was last modified, or minimum date when dateLastModifiedMax supplied to obtain a range (YYYY-MM-DD)",
-                        "required": false,
-                        "schema": {
-                            "type": "string"
-                        }
+                        "$ref": "#/components/parameters/dateLastModifiedMin"
                     },
                     {
-                        "name": "dateLastModifiedMax",
-                        "in": "query",
-                        "description": "Maximum date range that the occurrence was last modified (YYYY-MM-DD) ",
-                        "required": false,
-                        "schema": {
-                            "type": "string"
-                        }
+                        "$ref": "#/components/parameters/dateLastModifiedMax"
                     },
                     {
-                        "name": "returnStatistics",
-                        "in": "query",
-                        "description": "If set to true, outputs only specimen and media counts across all collection IDs (aka collid). (accepted values: true/false or 1/0)",
-                        "required": false,
-                        "schema": {
-                            "type": "boolean",
-                            "default": false
-                        }
+                        "$ref": "#/components/parameters/returnStatistics"
                     },
                     {
-                        "name": "limit",
-                        "in": "query",
-                        "description": "Controls the number of results per page",
-                        "required": false,
-                        "schema": {
-                            "type": "integer",
-                            "default": 100
-                        }
+                        "$ref": "#/components/parameters/limit"
                     },
                     {
-                        "name": "offset",
-                        "in": "query",
-                        "description": "Determines the starting point for the search results. A limit of 100 and offset of 200, will display 100 records starting the 200th record.",
-                        "required": false,
-                        "schema": {
-                            "type": "integer",
-                            "default": 0
-                        }
+                        "$ref": "#/components/parameters/offset"
                     }
                 ],
                 "responses": {
@@ -1855,7 +1671,7 @@
                 "tags": [
                     "Occurrence"
                 ],
-                "operationId": "/api/v2/occurrence",
+                "operationId": "/api/v2/occurrence/post",
                 "parameters": [
                     {
                         "name": "apiToken",
@@ -2904,6 +2720,284 @@
                     "400": {
                         "description": "Error: Bad request. Inventory identifier is required."
                     }
+                }
+            }
+        }
+    },
+    "components": {
+        "parameters": {
+            "collid": {
+                "name": "collid",
+                "in": "query",
+                "description": "Collection identifier (primary key)",
+                "required": false,
+                "schema": {
+                    "type": "integer"
+                }
+            },
+            "catalogNumber": {
+                "name": "catalogNumber",
+                "in": "query",
+                "description": "Catalog number",
+                "required": false,
+                "schema": {
+                    "type": "string"
+                }
+            },
+            "occurrenceID": {
+                "name": "occurrenceID",
+                "in": "query",
+                "description": "Occurrence global unique identifier (GUID)",
+                "required": false,
+                "schema": {
+                    "type": "string"
+                }
+            },
+            "additionalIdentifier": {
+                "name": "additionalIdentifier",
+                "in": "query",
+                "description": "Additional identifier assigned to occurrence, previousy referenced as dwc:otherCatalogNumbers",
+                "required": false,
+                "schema": {
+                    "type": "string"
+                }
+            },
+            "family": {
+                "name": "family",
+                "in": "query",
+                "description": "family",
+                "required": false,
+                "schema": {
+                    "type": "string"
+                }
+            },
+            "scientificName": {
+                "name": "scientificName",
+                "in": "query",
+                "description": "Scientific name, without authorship",
+                "required": false,
+                "schema": {
+                    "type": "string"
+                }
+            },
+            "tid": {
+                "name": "tid",
+                "in": "query",
+                "description": "Taxon identifier (primary key) of scientific name",
+                "required": false,
+                "schema": {
+                    "type": "integer"
+                }
+            },
+            "includeChildTaxa": {
+                "name": "includeChildTaxa",
+                "in": "query",
+                "description": "Setting to true will include occurrences identified to child taxa (accepted values: true/false or 1/0)",
+                "required": false,
+                "schema": {
+                    "type": "boolean",
+                    "default": false
+                }
+            },
+            "recordedBy": {
+                "name": "recordedBy",
+                "in": "query",
+                "description": "Collector/observer of occurrence",
+                "required": false,
+                "schema": {
+                    "type": "string"
+                }
+            },
+            "recordedByLastName": {
+                "name": "recordedByLastName",
+                "in": "query",
+                "description": "Last name of collector/observer of occurrence",
+                "required": false,
+                "schema": {
+                    "type": "string"
+                }
+            },
+            "recordNumber": {
+                "name": "recordNumber",
+                "in": "query",
+                "description": "Personal number of the collector or observer of the occurrence",
+                "required": false,
+                "schema": {
+                    "type": "string"
+                }
+            },
+            "eventDateMin": {
+                "name": "eventDateMin",
+                "in": "query",
+                "description": "Date (YYYY-MM-DD) when occurrence was collected or observed, or earliest date if eventDateMax is supplied to produce a range",
+                "required": false,
+                "schema": {
+                    "type": "string"
+                }
+            },
+            "eventDateMax": {
+                "name": "eventDateMax",
+                "in": "query",
+                "description": "Last date (YYYY-MM-DD) range that the occurrence was collected or observed.",
+                "required": false,
+                "schema": {
+                    "type": "string"
+                }
+            },
+            "country": {
+                "name": "country",
+                "in": "query",
+                "description": "country",
+                "required": false,
+                "schema": {
+                    "type": "string"
+                }
+            },
+            "stateProvince": {
+                "name": "stateProvince",
+                "in": "query",
+                "description": "State / Province, or second level political unit",
+                "required": false,
+                "schema": {
+                    "type": "string"
+                }
+            },
+            "county": {
+                "name": "county",
+                "in": "query",
+                "description": "County / parish, or third level political unit",
+                "required": false,
+                "schema": {
+                    "type": "string"
+                }
+            },
+            "decimalLatitudeMin": {
+                "name": "decimalLatitudeMin",
+                "in": "query",
+                "description": "Minimum latitude as a decimal (e.g lower limit of bounding box)",
+                "required": false,
+                "schema": {
+                    "type": "number"
+                }
+            },
+            "decimalLatitudeMax": {
+                "name": "decimalLatitudeMax",
+                "in": "query",
+                "description": "Maximum latitude as a decimal (e.g upper limit of bounding box)",
+                "required": false,
+                "schema": {
+                    "type": "number"
+                }
+            },
+            "decimalLongitudeMin": {
+                "name": "decimalLongitudeMin",
+                "in": "query",
+                "description": "Minimum longitude as a decimal (e.g lower limit of bounding box)",
+                "required": false,
+                "schema": {
+                    "type": "number"
+                }
+            },
+            "decimalLongitudeMax": {
+                "name": "decimalLongitudeMax",
+                "in": "query",
+                "description": "Maximum longitude as a decimal (e.g upper limit of bounding box)",
+                "required": false,
+                "schema": {
+                    "type": "number"
+                }
+            },
+            "elevationMin": {
+                "name": "elevationMin",
+                "in": "query",
+                "description": "Minimum elevation in meters to nearest integer",
+                "required": false,
+                "schema": {
+                    "type": "integer"
+                }
+            },
+            "elevationMax": {
+                "name": "elevationMax",
+                "in": "query",
+                "description": "Maximum elevation in meters to nearest integer",
+                "required": false,
+                "schema": {
+                    "type": "integer"
+                }
+            },
+            "depthMin": {
+                "name": "depthMin",
+                "in": "query",
+                "description": "Minimum depth in meters to nearest integer",
+                "required": false,
+                "schema": {
+                    "type": "integer"
+                }
+            },
+            "depthMax": {
+                "name": "depthMax",
+                "in": "query",
+                "description": "Maximum depth in meters to nearest integer",
+                "required": false,
+                "schema": {
+                    "type": "integer"
+                }
+            },
+            "datasetID": {
+                "name": "datasetID",
+                "in": "query",
+                "description": "Dataset identifier associated with groups of occurrences. See [https://docs.symbiota.org/User_Guide/Datasets/](https://docs.symbiota.org/User_Guide/Datasets/)",
+                "required": false,
+                "schema": {
+                    "type": "string"
+                }
+            },
+            "dateLastModifiedMin": {
+                "name": "dateLastModifiedMin",
+                "in": "query",
+                "description": "Single date that the occurrence was last modified, or minimum date when dateLastModifiedMax supplied to obtain a range (YYYY-MM-DD)",
+                "required": false,
+                "schema": {
+                    "type": "string"
+                }
+            },
+            "dateLastModifiedMax": {
+                "name": "dateLastModifiedMax",
+                "in": "query",
+                "description": "Maximum date range that the occurrence was last modified (YYYY-MM-DD) ",
+                "required": false,
+                "schema": {
+                    "type": "string"
+                }
+            },
+            "returnStatistics": {
+                "name": "returnStatistics",
+                "in": "query",
+                "description": "If set to true, outputs only specimen and media counts across all collection IDs (aka collid). (accepted values: true/false or 1/0)",
+                "required": false,
+                "schema": {
+                    "type": "boolean",
+                    "default": false
+                }
+            },
+            "limit": {
+                "name": "limit",
+                "in": "query",
+                "description": "Controls the number of results per page",
+                "required": false,
+                "schema": {
+                    "type": "integer",
+                    "default": 100
+                }
+            },
+            "offset": {
+                "name": "offset",
+                "in": "query",
+                "description": "Determines the starting point for the search results. A limit of 100 and offset of 200, will display 100 records starting the 200th record.",
+                "required": false,
+                "schema": {
+                    "type": "integer",
+                    "default": 0
                 }
             }
         }
