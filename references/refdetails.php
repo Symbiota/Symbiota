@@ -27,7 +27,7 @@ if($isEditor && $formSubmit){
 				header('Location: publicref.php?refid=' . $refid);
 			}
 			else{
-				$statusStr = $LANG['EDIT_ERROR'] . ': ' . $refManager->getErrorMessage();
+				$statusStr = '<div style="color:red">' . $LANG['EDIT_ERROR'] . ': ' . $refManager->getErrorMessage() . '</div>';
 				error_log($refManager->getErrorMessage());
 			}
 			break;
@@ -36,7 +36,7 @@ if($isEditor && $formSubmit){
 				header('Location: publicref.php?status=EDIT_SUCCESS&refid=' . $refid);
 			}
 			else{
-				$statusStr = $LANG['EDIT_ERROR'] . ': ' . $refManager->getErrorMessage();
+				$statusStr = '<div style="color:red">' . $LANG['EDIT_ERROR'] . ': ' . $refManager->getErrorMessage() . '</div>';
 				error_log($refManager->getErrorMessage());
 			}
 			break;
@@ -57,76 +57,99 @@ if($isEditor && $formSubmit){
 			if(!empty($result['errors'])){
 				$statusStr .= '<div style="color:red;">' . $LANG['BATCH_ERROR'] . ': ' . Sanitize::outString(implode(', ', $result['errors'])) . '</div>';
 			}
-		case 'addreflink':
+		case 'batchLinkOccurFromResource':
+			$clid = Sanitize::int($_POST['clid']) ?? 0;
+			$datasetID = Sanitize::int($_POST['datasetID']) ?? 0;
+			if($refid){
+				if($clid){
+					$status = $refManager->linkOccurFromResource($refid, $clid, 'checklist');
+					if(is_numeric($status)){
+						$statusStr = '<div style="color:green">' . $status . ' ' . $LANG['EDIT_LINK_SUCCESS'] . '</div>';
+					}
+					else{
+						'<div style="color:red">' . $statusStr = $LANG['EDIT_ERROR'] . '</div>';
+						error_log($refManager->getErrorMessage());
+					}
+				}
+				if($datasetID){
+					$status = $refManager->linkOccurFromResource($refid, $datasetID, 'dataset');
+					if(is_numeric($status)){
+						$statusStr .= '<div style="color:green">' . $status . ' ' . $LANG['EDIT_LINK_SUCCESS'] . '</div>';
+					}
+					else{
+						$statusStr = '<div style="color:red;">' . $LANG['EDIT_ERROR'] . '</div>';
+						error_log($refManager->getErrorMessage());
+					}
+				}
+			} else {
+				error_log("MISSING targetid or type");
+			}
+			break;
+		case 'addRefLink':
 			$targetid = Sanitize::int($_POST['targetid'] ?? 0);
 			$type = $_POST['type'] ?? '';
 			//error_log("ADDREFLINK HIT: targetid=$targetid type=$type");
 			if($targetid && $type && $refid){
 				if(!$refManager->addRefLink($refid, $targetid, $type)){
-					$statusStr = Sanitize::outString($refManager->getErrorMessage());
+					$statusStr = '<div style="color:green">' . Sanitize::outString($refManager->getErrorMessage()) . '</div>';
 				}
 			} else {
 				error_log("MISSING targetid or type");
 			}
 			break;
-		case 'linkoccur':
-			$targetid = Sanitize::int($_POST['targetid'] ?? 0);
-			$type = $_POST['type'] ?? '';
-
-			//error_log("LINKOCCUR HIT: targetid=$targetid type=$type");
-			if($targetid && $type){
-				$status = $refManager->linkOccurFromResource($refid, $targetid, $type);
-				if($status){
-					$statusStr = $status . ' ' . $LANG['EDIT_LINK_SUCCESS'];
-				}
-				else{
-					$statusStr = $LANG['EDIT_ERROR'];
-					error_log($refManager->getErrorMessage());
-				}
-			} else {
-				error_log("MISSING targetid or type");
-			}
-			break;
-		case 'deletereflink':
+		case 'deleteRefLink':
 			$targetid = Sanitize::int($_POST['targetid'] ?? 0);
 			$type = $_POST['type'] ?? '';
 
 			if($refManager->deleteRefLink($refid, $targetid, $type)){
-				$statusStr = $LANG['EDIT_LINK_DELETE_SUCCESS'];
+				$statusStr = '<div style="color:green">' . $LANG['EDIT_LINK_DELETE_SUCCESS'] . '</div>';
 			}
 			else{
-				$statusStr = $LANG['EDIT_ERROR'];
+				$statusStr = '<div style="color:red">' . $LANG['EDIT_ERROR'] . '</div>';
 				error_log($refManager->getErrorMessage());
 			}
 			//error_log("DELETE REF LINK: targetid=$targetid type=$type");
 			break;
-		case 'collocclink':
-			$status = $refManager->linkCollFromOccur($refid);
-			if($status){
-				$statusStr = $status . ' ' . $LANG['EDIT_LINK_SUCCESS'];
-			}
-			else{
-				$statusStr = $LANG['EDIT_ERROR'];
-				error_log($refManager->getErrorMessage());
-			}
-			//error_log("ADD REF LINK FROM COLL: " . $statusStr);
-			break;
-		case 'deleteoccurrences':
+		case 'deleteOccurrences':
 			if(!empty($_POST['scbox']) && is_array($_POST['scbox'])){
 				foreach($_POST['scbox'] as $occid){
 					$occid = Sanitize::int($occid);
 					if($occid){
 						if($refManager->deleteRefLink($refid, $occid, 'occurrence')){
-							$statusStr = $LANG['EDIT_LINK_DELETE_SUCCESS'];
+							$statusStr = '<div style="color:green">' . $LANG['EDIT_LINK_DELETE_SUCCESS'] . '</div>';
 						}
 						else{
-							$statusStr = $LANG['EDIT_ERROR'];
+							$statusStr = '<div style="color:red">' . $LANG['EDIT_ERROR'] . '</div>';
 							error_log($refManager->getErrorMessage());
 						}
 					}
 				}
 				//error_log("STATUS: " . $statusStr);
 			}
+			break;
+		case 'deleteAllOccurrences':
+			if($refid){
+
+				$status = $refManager->deleteAllOccurrences($refid);
+				if(is_numeric($status)){
+					$statusStr = '<div style="color:green">' . $status . ' ' . $LANG['EDIT_ALL_OCCUR_DELETED'] . '</div>';
+				}
+				else{
+					$statusStr = '<div style="color:red">' . $LANG['EDIT_ERROR'] . '</div>';
+					error_log($refManager->getErrorMessage());
+				}
+			}
+			break;
+		case 'batchLinkOccurFromColl':
+			$status = $refManager->linkCollFromOccur($refid);
+			if($status){
+				$statusStr = '<div style="color:green">' . $status . ' ' . $LANG['EDIT_LINK_SUCCESS'] . '</div>';
+			}
+			else{
+				$statusStr = '<div style="color:red">' . $LANG['EDIT_ERROR'] . '</div>';
+				error_log($refManager->getErrorMessage());
+			}
+			//error_log("ADD REF LINK FROM COLL: " . $statusStr);
 			break;
 	}
 }
@@ -135,7 +158,7 @@ if($isEditor && $formSubmit){
 <!DOCTYPE HTML>
 <html lang="<?= $LANG_TAG ?>">
 <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=<?= $CHARSET;?>">
+	<meta http-equiv="Content-Type" content="text/html; charset=<?= $CHARSET;?>">
 	<title><?= $DEFAULT_TITLE . ': ' . $LANG['REF'] . ' #' . $refid ?></title>
 	<link href="<?= $CSS_BASE_PATH ?>/jquery-ui.css" type="text/css" rel="stylesheet">
 	<?php
@@ -151,39 +174,47 @@ if($isEditor && $formSubmit){
 		//Need to rework once pushed into Development to incoorperate new homonym friendly lookup tools
 		$(document).ready(function() {
 
-		    $("#taxa").autocomplete({
-		        source: function(request, response) {
-		            $.ajax({
-		                url: "../rpc/taxasuggest.php",
-		                dataType: "json",
-		                data: { term: request.term },
-		                success: function(data) {
-		                    response(data);
-		                }
-		            });
-		        },
-		        minLength: 3,
-		        select: function(event, ui) {
-		            $("#taxa_targetid").val(ui.item.id);
-		            $("#taxa").val(ui.item.value);
-		            return false;
-		        },
-		        change: function(event, ui) {
-		            if (!ui.item) {
-		                $("#taxa_targetid").val("");
-		            }
-		        }
-		    });
+			$("#taxa").autocomplete({
+				source: function(request, response) {
+					$.ajax({
+						url: "../rpc/taxasuggest.php",
+						dataType: "json",
+						data: { term: request.term },
+						success: function(data) {
+							response(data);
+						}
+					});
+				},
+				minLength: 3,
+				select: function(event, ui) {
+					$("#taxa_targetid").val(ui.item.id);
+					$("#taxa").val(ui.item.value);
+					return false;
+				},
+				change: function(event, ui) {
+					if (!ui.item) {
+						$("#taxa_targetid").val("");
+					}
+				}
+			});
 
 		});
 
-	    function validateAddRefLink(f){
-	    	if(f.searchterm.value != "" && f.targetid.value == ""){
-	    		alert("Please select a item from the pick list");
-	    		return false;
-	    	}
-	    	return true;
-	    }
+		function validateAddRefLink(f){
+			if(f.searchterm.value != "" && f.targetid.value == ""){
+				alert("<?= $LANG['SELECT_ITEM_FROM_LIST'] ?>");
+				return false;
+			}
+			return true;
+		}
+
+		function validateBatchLinkForm(f){
+			if(f.clid.value == "" && f.datasetID.value == ""){
+				alert("<?= $LANG['SELECT_ITEM_FROM_LIST'] ?>");
+				return false;
+			}
+			return true;
+		}
 
 	</script>
 	<style type="text/css">
@@ -255,11 +286,7 @@ if($isEditor && $formSubmit){
 		<?php
 		if($isEditor){
 			if($statusStr){
-				?>
-				<div style="margin:15px;color:red;">
-					<?= $statusStr ?>
-				</div>
-				<?php
+				echo '<div style="margin:20px">' . $statusStr . '</div>';
 			}
 			?>
 			<div id="tabs" style="margin:0px;">
@@ -383,6 +410,8 @@ if($isEditor && $formSubmit){
 				</div>
 				<?php
 				if ($refid) {
+					$refChecklistArr = $refManager->getRefChecklistArr($refid);
+					$refDatasetArr = $refManager->getRefDatasetArr($refid);
 					?>
 					<div id='refocc-div'>
 						<div>
@@ -450,7 +479,6 @@ if($isEditor && $formSubmit){
 															<td><?= $sampleArr['eventDate'] ?></td>
 															<td style="text-align:center">
 																<a href="<?= $CLIENT_ROOT . '/collections/individual/index.php?occid=' . $sampleArr['occid'] ?>" target="_blank"><?= $sampleArr['occid'] ?></a>
-																<a href="<?= $CLIENT_ROOT . '/collections/editor/occurrenceeditor.php?occid=' . $sampleArr['occid'] ?>" target="_blank"><img src="../images/edit.png" class="img-icon" /></a>
 															</td>
 														</tr>
 														<?php
@@ -461,7 +489,10 @@ if($isEditor && $formSubmit){
 										</div>
 										<div style="margin-top:10px;">
 											<input type="hidden" name="refid" value="<?= $refid ?>">
-											<button type='submit' name="formsubmit"  value="deleteoccurrences" onclick="return confirm('<?= $LANG['CONFIRM_DEL_OCC'] ?>')"><?= $LANG['DELETE_SELECTED_OCC'] ?></button>
+											<button type='submit' name="formsubmit"  value="deleteOccurrences" onclick="return confirm('<?= $LANG['CONFIRM_DEL_OCC'] ?>')"><?= $LANG['DELETE_SELECTED_OCC'] ?></button>
+										</div>
+										<div style="margin-top:10px;">
+											<button type='submit' name="formsubmit"  value="deleteAllOccurrences" onclick="return confirm('<?= $LANG['CONFIRM_DEL_ALL_OCC'] ?>')"><?= $LANG['DELETE_ALL_OCC'] ?></button>
 										</div>
 										<?php
 									}
@@ -472,6 +503,53 @@ if($isEditor && $formSubmit){
 								</fieldset>
 							</form>
 						</div>
+						<?php
+						if($refChecklistArr || $refDatasetArr){
+							?>
+							<div>
+								<fieldset>
+									<legend><?= $LANG['BATCH_LINK_OCCURRENCES'] ?></legend>
+									<form name="batchLink-form" action="refdetails.php" method="post" onsubmit="return validateBatchLinkForm(this)">
+										<?php
+										if($refChecklistArr){
+											?>
+											<div class="fieldGroupDiv">
+												<label><?= $LANG['CHECKLISTS'] ?>:</label>
+												<select name="clid">
+													<option value="">------------------------</option>
+													<?php
+													foreach($refChecklistArr as $clid => $clValue){
+														echo '<option value="' . $clid . '">' . Sanitize::outString($clValue) . '</option>';
+													}
+													?>
+												</select>
+											</div>
+											<?php
+										}
+										if($refDatasetArr){
+											?>
+											<div class="fieldGroupDiv">
+												<label><?= $LANG['DATASETS'] ?>:</label>
+												<select name="datasetID">
+													<option value="">------------------------</option>
+													<?php
+													foreach($refDatasetArr as $datasetID => $datasetValue){
+														echo '<option value="' . $datasetID . '">' . Sanitize::outString($datasetValue) . '</option>';
+													}
+													?>
+												</select>
+											</div>
+											<?php
+										}
+										?>
+										<input type="hidden" name="refid" value="<?= $refid ?>">
+										<button type="submit" name="formsubmit" value="batchLinkOccurFromResource"><?= $LANG['SUBMIT'] ?></button>
+									</form>
+								</fieldset>
+							</div>
+							<?php
+						}
+						?>
 					</div>
 					<div id="reftaxa-div">
 						<fieldset>
@@ -491,7 +569,7 @@ if($isEditor && $formSubmit){
 													<input type="hidden" name="refid" value="<?= $refid ?>">
 													<input type="hidden" name="targetid" value="<?= $k ?>">
 													<input type="hidden" name="type" value="taxon">
-													<button type="submit" name="formsubmit" value="deletereflink" onclick="return confirm('<?= $LANG['CONFIRM_DELETE_LINK'] ?>')" class="btn-icon">
+													<button type="submit" name="formsubmit" value="deleteRefLink" onclick="return confirm('<?= $LANG['CONFIRM_DELETE_LINK'] ?>')" class="btn-icon">
 														 <img src="../images/del.png" class="img-icon">
 													</button>
 												</form>
@@ -516,12 +594,12 @@ if($isEditor && $formSubmit){
 								<div>
 									<label><?= $LANG['SEARCH_TAXON'] ?>:</label>
 									<input id="taxa" name="searchterm" type="text" placeholder="<?= $LANG['SEARCH_DB'] ?>..." style="width:350px;" required>
-									<input id="taxa_targetid" name="targetid" type="text">
+									<input id="taxa_targetid" name="targetid" type="hidden">
 								</div>
 								<div style="margin-top:12px;">
 									<input type="hidden" name="refid" value="<?= $refid ?>">
 									<input type="hidden" name="type" value="taxon">
-									<button type="submit" name="formsubmit" value="addreflink"><?= $LANG['ADD'] ?></button>
+									<button type="submit" name="formsubmit" value="addRefLink"><?= $LANG['SUBMIT'] ?></button>
 								</div>
 							</fieldset>
 						</form>
@@ -540,13 +618,12 @@ if($isEditor && $formSubmit){
 										<div>
 											<input name="refid" value="<?= $refid ?>" type="hidden">
 											<input name="type" value="checklist" type="hidden">
-											<button name="formsubmit" value="addreflink" type="submit"><?= $LANG['ADD'] ?></button>
+											<button name="formsubmit" value="addRefLink" type="submit"><?= $LANG['SUBMIT'] ?></button>
 										</div>
 									</form>
 									<hr />
 									<div id="checklistlistdiv">
 										<?php
-										$refChecklistArr = $refManager->getRefChecklistArr($refid);
 										if($refChecklistArr){
 											?>
 											<ul>
@@ -559,13 +636,7 @@ if($isEditor && $formSubmit){
 															<input type="hidden" name="refid" value="<?= $refid ?>">
 															<input type="hidden" name="targetid" value="<?= $k ?>">
 															<input type="hidden" name="type" value="checklist">
-															<button type="submit" name="formsubmit" value="deletereflink" class="btn-icon"><img src="../images/del.png" class="img-icon"></button>
-														</form>
-														<form method="post" action="refdetails.php" style="margin:0;">
-															<input type="hidden" name="refid" value="<?= $refid ?>">
-															<input type="hidden" name="targetid" value="<?= $k ?>">
-															<input type="hidden" name="type" value="checklist">
-															<button type="submit" name="formsubmit" value="linkoccur" onclick="return confirm('<?= $LANG['CONFIRM_LINK_CHECKLIST'] ?>')"><?= $LANG['LINK_OCC_FROM_CHECKLIST'] ?></button>
+															<button type="submit" name="formsubmit" value="deleteRefLink" class="btn-icon"><img src="../images/del.png" class="img-icon"></button>
 														</form>
 													</li>
 													<?php
@@ -594,13 +665,12 @@ if($isEditor && $formSubmit){
 									<div>
 										<input name="refid" value="<?= $refid ?>" type="hidden">
 										<input name="type" value="dataset" type="hidden">
-										<button name="formsubmit" value="addreflink" type="submit"><?= $LANG['ADD'] ?></button>
+										<button name="formsubmit" value="addRefLink" type="submit"><?= $LANG['SUBMIT'] ?></button>
 									</div>
 								</form>
 								<hr />
 								<div id="datasetlistdiv">
 									<?php
-									$refDatasetArr = $refManager->getRefDatasetArr($refid);
 									if($refDatasetArr){
 										?>
 										<ul>
@@ -613,13 +683,7 @@ if($isEditor && $formSubmit){
 														<input type="hidden" name="refid" value="<?= $refid ?>">
 														<input type="hidden" name="targetid" value="<?= $k ?>">
 														<input type="hidden" name="type" value="dataset">
-														<button type="submit" name="formsubmit" value="deletereflink" class="btn-icon"><img src="../images/del.png" class="img-icon"></button>
-													</form>
-													<form method="post" action="refdetails.php" style="margin:0;">
-														<input type="hidden" name="refid" value="<?= $refid ?>">
-														<input type="hidden" name="targetid" value="<?= $k ?>">
-														<input type="hidden" name="type" value="dataset">
-														<button type="submit" name="formsubmit" value="linkoccur" onclick="return confirm('<?= $LANG['CONFIRM_LINK_DATASET'] ?>')"><?= $LANG['LINK_OCC_FROM_DATASET'] ?></button>
+														<button type="submit" name="formsubmit" value="deleteRefLink" class="btn-icon"><img src="../images/del.png" class="img-icon"></button>
 													</form>
 												</li>
 												<?php
@@ -647,7 +711,7 @@ if($isEditor && $formSubmit){
 									<div>
 										<input name="refid" value="<?= $refid ?>" type="hidden">
 										<input name="type" value="collection" type="hidden">
-										<button type="submit" name="formsubmit" value="addreflink"><?= $LANG['ADD'] ?></button>
+										<button type="submit" name="formsubmit" value="addRefLink"><?= $LANG['SUBMIT'] ?></button>
 									</div>
 								</form>
 								<hr />
@@ -666,7 +730,7 @@ if($isEditor && $formSubmit){
 														<input type="hidden" name="refid" value="<?= $refid ?>">
 														<input type="hidden" name="targetid" value="<?= $k ?>">
 														<input type="hidden" name="type" value="collection">
-														<button type="submit" name="formsubmit" value="deletereflink" onclick="return confirm('<?= $LANG['CONFIRM_DELETE_LINK'] ?>')" class="btn-icon"><img src="../images/del.png" class="img-icon"></button>
+														<button type="submit" name="formsubmit" value="deleteRefLink" onclick="return confirm('<?= $LANG['CONFIRM_DELETE_LINK'] ?>')" class="btn-icon"><img src="../images/del.png" class="img-icon"></button>
 													</form>
 												</li>
 												<?php
@@ -680,12 +744,14 @@ if($isEditor && $formSubmit){
 									}
 									?>
 								</div>
+								<!--
 								<div id="collectionoccurlinkdiv">
 									<form method="post" action="refdetails.php" style="margin:0;">
 										<input type="hidden" name="refid" value="<?= $refid ?>">
-										<button type="submit" name="formsubmit" value="collocclink" onclick="return confirm('<?= $LANG['CONFIRM_LINK_COLLECTION'] ?>')"><?= $LANG['LINK_COLLECTION_FROM_OCC'] ?></button>
+										<button type="submit" name="formsubmit" value="batchLinkOccurFromColl" onclick="return confirm('<?= $LANG['CONFIRM_LINK_COLLECTION'] ?>')"><?= $LANG['LINK_COLLECTION_FROM_OCC'] ?></button>
 									</form>
 								</div>
+								 -->
 							</fieldset>
 						</div>
 					</div>

@@ -459,6 +459,25 @@ class ReferenceManager{
 		return $status;
 	}
 
+	public function deleteAllOccurrences($refid){
+		$status = false;
+		if($refid){
+			$sql = 'DELETE FROM referenceoccurlink WHERE refid = ?';
+			if($stmt = $this->conn->prepare($sql)){
+				$stmt->bind_param('i', $refid);
+				$stmt->execute();
+				if($stmt->affected_rows){
+					$status = $stmt->affected_rows;
+				}
+				elseif($stmt->error){
+					$this->errorMessage = $stmt->error;
+				}
+				$stmt->close();
+			}
+		}
+		return $status;
+	}
+
 	public function editReference($pArr){
 		global $SYMB_UID;
 		$status = false;
@@ -646,15 +665,15 @@ class ReferenceManager{
 		];
 	}
 
-	public function linkOccurFromResource($refid, $targetid, $type){
+	public function linkOccurFromResource($refid, $targetID, $type){
 		$status = false;
 
 		switch($type){
 			case 'checklist':
 				$sql = 'INSERT IGNORE INTO referenceoccurlink (refid, occid)
-					SELECT ?, occid
-					FROM fmvouchers
-					WHERE clid = ?';
+					SELECT ?, v.occid
+					FROM fmvouchers v INNER JOIN fmchklsttaxalink l ON v.clTaxaID = l.clTaxaID
+					WHERE l.clid = ?';
 				break;
 
 			case 'dataset':
@@ -669,7 +688,7 @@ class ReferenceManager{
 		}
 
 		if($stmt = $this->conn->prepare($sql)){
-			$stmt->bind_param('ii', $refid, $targetid);
+			$stmt->bind_param('ii', $refid, $targetID);
 
 			if($stmt->execute()){
 				$status = $stmt->affected_rows;
