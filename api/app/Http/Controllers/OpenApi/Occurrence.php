@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Api\V2;
+namespace App\Http\Controllers\OpenApi;
 
 use OpenApi\Annotations as OA;
 

@@ -27,7 +27,8 @@ class OccurrenceController extends Controller {
 	/**
 	 * @OA\Get(
 	 *	 path="/api/v2/occurrence",
-	 *	 operationId="/api/v2/occurrence",
+	 *	 operationId="getOccurrences",
+	 *	 description="Returns occurrences, excluding hidden and locality details for protected records",
 	 *	 tags={"Occurrence"},
 	 *
 	 *	 @OA\Parameter(ref="#/components/parameters/collid"),
@@ -309,18 +310,85 @@ class OccurrenceController extends Controller {
 		return response()->json($retObj);
 	}
 
+	/**
+	 * @OA\Post(
+	 *	 path="/api/v2/occurrence/protected",
+	 *	 operationId="getOccurrencesProtected",
+	 *	 description="Returns occurrences, including locality details for protected records. Authentication using a user token is required. The token must have either global permission to access protected data or collection-specific permission to access protected data for the collection being searched.",
+	 *	 tags={"Occurrence"},
+	 *
+	 *	 @OA\Parameter(
+	 *		 name="apiToken",
+	 *		 in="query",
+	 *		 description="API security token to authenticate POST action",
+	 *		 required=true,
+	 *		 @OA\Schema(type="string")
+	 *	 ),
+	 *	 @OA\Parameter(ref="#/components/parameters/collid"),
+	 *	 @OA\Parameter(ref="#/components/parameters/catalogNumber"),
+	 *	 @OA\Parameter(ref="#/components/parameters/occurrenceID"),
+	 *	 @OA\Parameter(ref="#/components/parameters/additionalIdentifier"),
+	 *	 @OA\Parameter(ref="#/components/parameters/family"),
+	 *	 @OA\Parameter(ref="#/components/parameters/scientificName"),
+	 *	 @OA\Parameter(ref="#/components/parameters/tid"),
+	 *	 @OA\Parameter(ref="#/components/parameters/includeChildTaxa"),
+	 *	 @OA\Parameter(ref="#/components/parameters/recordedBy"),
+	 *	 @OA\Parameter(ref="#/components/parameters/recordedByLastName"),
+	 *	 @OA\Parameter(ref="#/components/parameters/recordNumber"),
+	 *	 @OA\Parameter(ref="#/components/parameters/eventDateMin"),
+	 *	 @OA\Parameter(ref="#/components/parameters/eventDateMax"),
+	 *	 @OA\Parameter(ref="#/components/parameters/country"),
+	 *	 @OA\Parameter(ref="#/components/parameters/stateProvince"),
+	 *	 @OA\Parameter(ref="#/components/parameters/county"),
+	 *	 @OA\Parameter(ref="#/components/parameters/decimalLatitudeMin"),
+	 *	 @OA\Parameter(ref="#/components/parameters/decimalLatitudeMax"),
+	 *	 @OA\Parameter(ref="#/components/parameters/decimalLongitudeMin"),
+	 *	 @OA\Parameter(ref="#/components/parameters/decimalLongitudeMax"),
+	 *	 @OA\Parameter(ref="#/components/parameters/elevationMin"),
+	 *	 @OA\Parameter(ref="#/components/parameters/elevationMax"),
+	 *	 @OA\Parameter(ref="#/components/parameters/depthMin"),
+	 *	 @OA\Parameter(ref="#/components/parameters/depthMax"),
+	 *	 @OA\Parameter(ref="#/components/parameters/datasetID"),
+	 *	 @OA\Parameter(ref="#/components/parameters/dateLastModifiedMin"),
+	 *	 @OA\Parameter(ref="#/components/parameters/dateLastModifiedMax"),
+	 *	 @OA\Parameter(ref="#/components/parameters/returnStatistics"),
+	 *	 @OA\Parameter(ref="#/components/parameters/limit"),
+	 *	 @OA\Parameter(ref="#/components/parameters/offset"),
+	 *	 @OA\Response(
+	 *		 response="200",
+	 *		 description="Returns list of occurrences",
+	 *		 @OA\JsonContent()
+	 *	 ),
+	 *	 @OA\Response(
+	 *		 response="400",
+	 *		 description="Error: Bad request. ",
+	 *	 ),
+	 *	 @OA\Response(
+	 *		 response="401",
+	 *		 description="Unauthorized",
+	 *	 ),
+	 * )
+	 */
 	public function showAllProtectedOccurrences(Request $request) {
 
-
-
-		return $this->showAllOccurrences($request, false);
+		if ($this->authenticate($request)) {
+			if($this->isAuthorized('RareSppReadAll')){
+				return $this->showAllOccurrences($request, false);
+			}
+			elseif($request->has('collid')){
+				if($this->isAuthorized('RareSppReader', $request->collid)){
+					return $this->showAllOccurrences($request, false);
+				}
+			}
+		}
+		return response()->json(['error' => 'Unauthorized: Global or collection specific read protect permissions required'], 401);
 
 	}
 
 	/**
 	 * @OA\Get(
 	 *	 path="/api/v2/occurrence/{identifier}",
-	 *	 operationId="/api/v2/occurrence/identifier",
+	 *	 operationId="getOccurrenceIdentifiers",
 	 *	 tags={"Occurrence"},
 	 *	 @OA\Parameter(
 	 *		 name="identifier",
@@ -403,7 +471,7 @@ class OccurrenceController extends Controller {
 	/**
 	 * @OA\Get(
 	 *	 path="/api/v2/occurrence/{identifier}/identification",
-	 *	 operationId="/api/v2/occurrence/identifier/identification",
+	 *	 operationId="getOccurrenceidentifications",
 	 *	 tags={"Occurrence"},
 	 *	 @OA\Parameter(
 	 *		 name="identifier",
@@ -439,7 +507,7 @@ class OccurrenceController extends Controller {
 	/**
 	 * @OA\Get(
 	 *	 path="/api/v2/occurrence/{identifier}/media",
-	 *	 operationId="/api/v2/occurrence/identifier/media",
+	 *	 operationId="getOccurrenceMedia",
 	 *	 tags={"Occurrence"},
 	 *	 @OA\Parameter(
 	 *		 name="identifier",
@@ -473,28 +541,9 @@ class OccurrenceController extends Controller {
 	}
 
 	/**
-	 * Retrieve occurrence model using occid, recordID, or occurrenceID.
-	 *
-	 * @param mixed $id
-	 * @param array $with
-	 * @return Occurrence|null
-	 */
-	private function getOccurrenceModel($id, array $with = []): ?Occurrence {
-		if (!is_numeric($id)){
-			$id = Occurrence::where('recordID', $id)->orWhere('occurrenceID', $id)->value('occid');
-		}
-		if (!$id) return null;
-		return Occurrence::with($with)->find($id);
-	}
-
-	private function getOccurrenceNotFoundResponse(){
-		return response()->json(['status' => false, 'error' => 'Occurrence not found with that ID'], 404);
-	}
-
-	/**
 	 * @OA\Post(
 	 *	 path="/api/v2/occurrence",
-	 *	 operationId="/api/v2/occurrence/post",
+	 *	 operationId="insertOccurrence",
 	 *	 tags={"Occurrence"},
 	 *	 @OA\Parameter(
 	 *		 name="apiToken",
@@ -675,7 +724,7 @@ class OccurrenceController extends Controller {
 	/**
 	 * @OA\Patch(
 	 *	 path="/api/v2/occurrence/{identifier}",
-	 *	 operationId="/api/v2/occurrence/identifier",
+	 *	 operationId="updateOccurrence",
 	 *	 tags={"Occurrence"},
 	 *	 @OA\Parameter(
 	 *		 name="apiToken",
@@ -846,7 +895,7 @@ class OccurrenceController extends Controller {
 	/**
 	 * @OA\Delete(
 	 *	 path="/api/v2/occurrence/{identifier}",
-	 *	 operationId="/api/v2/occurrence/identifier",
+	 *	 operationId="deleteOccurrence",
 	 *	 tags={"Occurrence"},
 	 *	 @OA\Parameter(
 	 *		 name="apiToken",
@@ -900,7 +949,7 @@ class OccurrenceController extends Controller {
 	/**
 	 * @OA\Post(
 	 *	 path="/api/v2/occurrence/skeletal",
-	 *	 operationId="/api/v2/occurrence/skeletal",
+	 *	 operationId="insertOccurrenceSkeletal",
 	 *	 description="If an existing record can be located within target collection based on matching the input identifier, empty (null) target fields will be updated with Skeletal Data.
 	 *		If the target field contains data, it will remain unaltered.
 	 *		If multiple records are returned matching the input identifier, data will be added only to the first record.
@@ -1123,7 +1172,7 @@ class OccurrenceController extends Controller {
 	/**
 	 * @OA\Get(
 	 *	 path="/api/v2/occurrence/{identifier}/reharvest",
-	 *	 operationId="/api/v2/occurrence/identifier/reharvest",
+	 *	 operationId="reharvestOccurrences",
 	 *	 tags={"Occurrence"},
 	 *	 @OA\Parameter(
 	 *		 name="identifier",
@@ -1225,6 +1274,25 @@ class OccurrenceController extends Controller {
 	}
 
 	//Helper functions
+	/**
+	 * Retrieve occurrence model using occid, recordID, or occurrenceID.
+	 *
+	 * @param mixed $id
+	 * @param array $with
+	 * @return Occurrence|null
+	 */
+	private function getOccurrenceModel($id, array $with = []): ?Occurrence {
+		if (!is_numeric($id)){
+			$id = Occurrence::where('recordID', $id)->orWhere('occurrenceID', $id)->value('occid');
+		}
+		if (!$id) return null;
+		return Occurrence::with($with)->find($id);
+	}
+
+	private function getOccurrenceNotFoundResponse(){
+		return response()->json(['status' => false, 'error' => 'Occurrence not found with that ID'], 404);
+	}
+
 	private function isAuthorizedSub(int $collid): bool {
 		if ($this->isAuthorized('SuperAdmin')) return true;
 		elseif($collid){
