@@ -27,218 +27,40 @@ class OccurrenceController extends Controller {
 	/**
 	 * @OA\Get(
 	 *	 path="/api/v2/occurrence",
-	 *	 operationId="/api/v2/occurrence",
+	 *	 operationId="getOccurrences",
+	 *	 description="Returns occurrences, excluding hidden and locality details for protected records",
 	 *	 tags={"Occurrence"},
-	 *	 @OA\Parameter(
-	 *		 name="collid",
-	 *		 in="query",
-	 *		 description="collid - collection identifier (primary key)",
-	 *		 required=false,
-	 *		 @OA\Schema(type="string")
-	 *	 ),
-	 *	 @OA\Parameter(
-	 *		 name="catalogNumber",
-	 *		 in="query",
-	 *		 description="catalogNumber",
-	 *		 required=false,
-	 *		 @OA\Schema(type="string")
-	 *	 ),
-	 *	 @OA\Parameter(
-	 *		 name="occurrenceID",
-	 *		 in="query",
-	 *		 description="occurrenceID global unique identifier (GUID)",
-	 *		 required=false,
-	 *		 @OA\Schema(type="string")
-	 *	 ),
-	 *	 @OA\Parameter(
-	 *		 name="additionalIdentifier",
-	 *		 in="query",
-	 *		 description="Additional identifier assigned to occurrence, previousy referenced as dwc:otherCatalogNumbers",
-	 *		 required=false,
-	 *		 @OA\Schema(type="string")
-	 *	 ),
-	 *	 @OA\Parameter(
-	 *		 name="family",
-	 *		 in="query",
-	 *		 description="family",
-	 *		 required=false,
-	 *		 @OA\Schema(type="string")
-	 *	 ),
-	 *	 @OA\Parameter(
-	 *		 name="scientificName",
-	 *		 in="query",
-	 *		 description="Scientific Name, without authorship",
-	 *		 required=false,
-	 *		 @OA\Schema(type="string")
-	 *	 ),
-	 *	 @OA\Parameter(
-	 *		 name="tid",
-	 *		 in="query",
-	 *		 description="Primary identifier of scientific name (aka tid)",
-	 *		 required=false,
-	 *		 @OA\Schema(type="integer")
-	 *	 ),
-	 *	 @OA\Parameter(
-	 *		 name="includeChildTaxa",
-	 *		 in="query",
-	 *		 description="Setting to true will include occurrences identified to child taxa (accepted values: true/false or 1/0)",
-	 *		 required=false,
-	 *		 @OA\Schema(type="boolean",default=false)
-	 *	 ),
-	 *	 @OA\Parameter(
-	 *		 name="recordedBy",
-	 *		 in="query",
-	 *		 description="Collector/observer of occurrence",
-	 *		 required=false,
-	 *		 @OA\Schema(type="string")
-	 *	 ),
-	 *	 @OA\Parameter(
-	 *		 name="recordedByLastName",
-	 *		 in="query",
-	 *		 description="Last name of collector/observer of occurrence",
-	 *		 required=false,
-	 *		 @OA\Schema(type="string")
-	 *	 ),
-	 *	 @OA\Parameter(
-	 *		 name="recordNumber",
-	 *		 in="query",
-	 *		 description="Personal number of the collector or observer of the occurrence",
-	 *		 required=false,
-	 *		 @OA\Schema(type="string")
-	 *	 ),
-	 *	 @OA\Parameter(
-	 *		 name="eventDateMin",
-	 *		 in="query",
-	 *		 description="Date (YYYY-MM-DD) when occurrence was collected or observed, or earliest date if eventDateMax is supplied to produce a range",
-	 *		 required=false,
-	 *		 @OA\Schema(type="string")
-	 *	 ),
-	 *	 @OA\Parameter(
-	 *		 name="eventDateMax",
-	 *		 in="query",
-	 *		 description="Last date (YYYY-MM-DD) range that the occurrence was collected or observed.",
-	 *		 required=false,
-	 *		 @OA\Schema(type="string")
-	 *	 ),
-	 *	 @OA\Parameter(
-	 *		 name="country",
-	 *		 in="query",
-	 *		 description="country",
-	 *		 required=false,
-	 *		 @OA\Schema(type="string")
-	 *	 ),
-	 *	 @OA\Parameter(
-	 *		 name="stateProvince",
-	 *		 in="query",
-	 *		 description="State / Province, or second level political unit",
-	 *		 required=false,
-	 *		 @OA\Schema(type="string")
-	 *	 ),
-	 *	 @OA\Parameter(
-	 *		 name="county",
-	 *		 in="query",
-	 *		 description="County / parish, or third level political unit",
-	 *		 required=false,
-	 *		 @OA\Schema(type="string")
-	 *	 ),
-	 *	 @OA\Parameter(
-	 *		 name="decimalLatitudeMin",
-	 *		 in="query",
-	 *		 description="Minimum latitude as a decimal (e.g lower limit of bounding box)",
-	 *		 required=false,
-	 *		 @OA\Schema(type="number")
-	 *	 ),
-	 *	 @OA\Parameter(
-	 *		 name="decimalLatitudeMax",
-	 *		 in="query",
-	 *		 description="Maximum latitude as a decimal (e.g upper limit of bounding box)",
-	 *		 required=false,
-	 *		 @OA\Schema(type="number")
-	 *	 ),
-	 *	 @OA\Parameter(
-	 *		 name="decimalLongitudeMin",
-	 *		 in="query",
-	 *		 description="Minimum longitude as a decimal (e.g lower limit of bounding box)",
-	 *		 required=false,
-	 *		 @OA\Schema(type="number")
-	 *	 ),
-	 *	 @OA\Parameter(
-	 *		 name="decimalLongitudeMax",
-	 *		 in="query",
-	 *		 description="Maximum longitude as a decimal (e.g upper limit of bounding box)",
-	 *		 required=false,
-	 *		 @OA\Schema(type="number")
-	 *	 ),
-	 *	 @OA\Parameter(
-	 *		 name="elevationMin",
-	 *		 in="query",
-	 *		 description="Minimum elevation in meters to nearest integer",
-	 *		 required=false,
-	 *		 @OA\Schema(type="integer")
-	 *	 ),
-	 *	 @OA\Parameter(
-	 *		 name="elevationMax",
-	 *		 in="query",
-	 *		 description="Maximum elevation in meters to nearest integer",
-	 *		 required=false,
-	 *		 @OA\Schema(type="integer")
-	 *	 ),
-	 *	 @OA\Parameter(
-	 *		 name="depthMin",
-	 *		 in="query",
-	 *		 description="Minimum depth in meters to nearest integer",
-	 *		 required=false,
-	 *		 @OA\Schema(type="integer")
-	 *	 ),
-	 *	 @OA\Parameter(
-	 *		 name="depthMax",
-	 *		 in="query",
-	 *		 description="Maximum depth in meters to nearest integer",
-	 *		 required=false,
-	 *		 @OA\Schema(type="integer")
-	 *	 ),
-	 *	 @OA\Parameter(
-	 *		 name="datasetID",
-	 *		 in="query",
-	 *		 description="Dataset identifier associated with groups of occurrences. See [https://docs.symbiota.org/User_Guide/Datasets/](https://docs.symbiota.org/User_Guide/Datasets/)",
-	 *		 required=false,
-	 *		 @OA\Schema(type="string")
-	 *	 ),
-	 *	 @OA\Parameter(
-	 *		 name="dateLastModifiedMin",
-	 *		 in="query",
-	 *		 description="Single date that the occurrence was last modified, or minimum date when dateLastModifiedMax supplied to obtain a range (YYYY-MM-DD)",
-	 *		 required=false,
-	 *		 @OA\Schema(type="string")
-	 *	 ),
-	 *	 @OA\Parameter(
-	 *		 name="dateLastModifiedMax",
-	 *		 in="query",
-	 *		 description="Maximum date range that the occurrence was last modified (YYYY-MM-DD) ",
-	 *		 required=false,
-	 *		 @OA\Schema(type="string")
-	 *	 ),
-	 *	 @OA\Parameter(
-	 *		 name="returnStatistics",
-	 *		 in="query",
-	 *		 description="If set to true, outputs only specimen and media counts across all collection IDs (aka collid). (accepted values: true/false or 1/0)",
-	 *		 required=false,
-	 *		 @OA\Schema(type="boolean",default=false)
-	 *	 ),
-	 *	 @OA\Parameter(
-	 *		 name="limit",
-	 *		 in="query",
-	 *		 description="Controls the number of results per page",
-	 *		 required=false,
-	 *		 @OA\Schema(type="integer", default=100)
-	 *	 ),
-	 *	 @OA\Parameter(
-	 *		 name="offset",
-	 *		 in="query",
-	 *		 description="Determines the starting point for the search results. A limit of 100 and offset of 200, will display 100 records starting the 200th record.",
-	 *		 required=false,
-	 *		 @OA\Schema(type="integer", default=0)
-	 *	 ),
+	 *
+	 *	 @OA\Parameter(ref="#/components/parameters/collid"),
+	 *	 @OA\Parameter(ref="#/components/parameters/catalogNumber"),
+	 *	 @OA\Parameter(ref="#/components/parameters/occurrenceID"),
+	 *	 @OA\Parameter(ref="#/components/parameters/additionalIdentifier"),
+	 *	 @OA\Parameter(ref="#/components/parameters/family"),
+	 *	 @OA\Parameter(ref="#/components/parameters/scientificName"),
+	 *	 @OA\Parameter(ref="#/components/parameters/tid"),
+	 *	 @OA\Parameter(ref="#/components/parameters/includeChildTaxa"),
+	 *	 @OA\Parameter(ref="#/components/parameters/recordedBy"),
+	 *	 @OA\Parameter(ref="#/components/parameters/recordedByLastName"),
+	 *	 @OA\Parameter(ref="#/components/parameters/recordNumber"),
+	 *	 @OA\Parameter(ref="#/components/parameters/eventDateMin"),
+	 *	 @OA\Parameter(ref="#/components/parameters/eventDateMax"),
+	 *	 @OA\Parameter(ref="#/components/parameters/country"),
+	 *	 @OA\Parameter(ref="#/components/parameters/stateProvince"),
+	 *	 @OA\Parameter(ref="#/components/parameters/county"),
+	 *	 @OA\Parameter(ref="#/components/parameters/decimalLatitudeMin"),
+	 *	 @OA\Parameter(ref="#/components/parameters/decimalLatitudeMax"),
+	 *	 @OA\Parameter(ref="#/components/parameters/decimalLongitudeMin"),
+	 *	 @OA\Parameter(ref="#/components/parameters/decimalLongitudeMax"),
+	 *	 @OA\Parameter(ref="#/components/parameters/elevationMin"),
+	 *	 @OA\Parameter(ref="#/components/parameters/elevationMax"),
+	 *	 @OA\Parameter(ref="#/components/parameters/depthMin"),
+	 *	 @OA\Parameter(ref="#/components/parameters/depthMax"),
+	 *	 @OA\Parameter(ref="#/components/parameters/datasetID"),
+	 *	 @OA\Parameter(ref="#/components/parameters/dateLastModifiedMin"),
+	 *	 @OA\Parameter(ref="#/components/parameters/dateLastModifiedMax"),
+	 *	 @OA\Parameter(ref="#/components/parameters/returnStatistics"),
+	 *	 @OA\Parameter(ref="#/components/parameters/limit"),
+	 *	 @OA\Parameter(ref="#/components/parameters/offset"),
 	 *	 @OA\Response(
 	 *		 response="200",
 	 *		 description="Returns list of occurrences",
@@ -247,10 +69,10 @@ class OccurrenceController extends Controller {
 	 *	 @OA\Response(
 	 *		 response="400",
 	 *		 description="Error: Bad request. ",
-	 *	 ),
+	 *	 )
 	 * )
 	 */
-	public function showAllOccurrences(Request $request) {
+	public function showAllOccurrences(Request $request, bool $redactProtected = true) {
 		$this->validate($request, [
 			'collid' => 'integer',
 			'tid' => 'integer',
@@ -303,7 +125,10 @@ class OccurrenceController extends Controller {
 			$occurrenceModel->select('omoccurrences.*');
 			$occurrenceModel->with('identifier');
 		}
-		$occurrenceModel->where('recordSecurity', 0);
+
+		if($redactProtected){
+			$occurrenceModel->where('recordSecurity', 0);
+		}
 
 		if($request->has('collid')){
 			$occurrenceModel->where('collid', $request->collid);
@@ -486,9 +311,84 @@ class OccurrenceController extends Controller {
 	}
 
 	/**
+	 * @OA\Post(
+	 *	 path="/api/v2/occurrence/protected",
+	 *	 operationId="getOccurrencesProtected",
+	 *	 description="Returns occurrences, including locality details for protected records. Authentication using a user token is required. The token must have either global permission to access protected data or collection-specific permission to access protected data for the collection being searched.",
+	 *	 tags={"Occurrence"},
+	 *
+	 *	 @OA\Parameter(
+	 *		 name="apiToken",
+	 *		 in="query",
+	 *		 description="API security token to authenticate POST action",
+	 *		 required=true,
+	 *		 @OA\Schema(type="string")
+	 *	 ),
+	 *	 @OA\Parameter(ref="#/components/parameters/collid"),
+	 *	 @OA\Parameter(ref="#/components/parameters/catalogNumber"),
+	 *	 @OA\Parameter(ref="#/components/parameters/occurrenceID"),
+	 *	 @OA\Parameter(ref="#/components/parameters/additionalIdentifier"),
+	 *	 @OA\Parameter(ref="#/components/parameters/family"),
+	 *	 @OA\Parameter(ref="#/components/parameters/scientificName"),
+	 *	 @OA\Parameter(ref="#/components/parameters/tid"),
+	 *	 @OA\Parameter(ref="#/components/parameters/includeChildTaxa"),
+	 *	 @OA\Parameter(ref="#/components/parameters/recordedBy"),
+	 *	 @OA\Parameter(ref="#/components/parameters/recordedByLastName"),
+	 *	 @OA\Parameter(ref="#/components/parameters/recordNumber"),
+	 *	 @OA\Parameter(ref="#/components/parameters/eventDateMin"),
+	 *	 @OA\Parameter(ref="#/components/parameters/eventDateMax"),
+	 *	 @OA\Parameter(ref="#/components/parameters/country"),
+	 *	 @OA\Parameter(ref="#/components/parameters/stateProvince"),
+	 *	 @OA\Parameter(ref="#/components/parameters/county"),
+	 *	 @OA\Parameter(ref="#/components/parameters/decimalLatitudeMin"),
+	 *	 @OA\Parameter(ref="#/components/parameters/decimalLatitudeMax"),
+	 *	 @OA\Parameter(ref="#/components/parameters/decimalLongitudeMin"),
+	 *	 @OA\Parameter(ref="#/components/parameters/decimalLongitudeMax"),
+	 *	 @OA\Parameter(ref="#/components/parameters/elevationMin"),
+	 *	 @OA\Parameter(ref="#/components/parameters/elevationMax"),
+	 *	 @OA\Parameter(ref="#/components/parameters/depthMin"),
+	 *	 @OA\Parameter(ref="#/components/parameters/depthMax"),
+	 *	 @OA\Parameter(ref="#/components/parameters/datasetID"),
+	 *	 @OA\Parameter(ref="#/components/parameters/dateLastModifiedMin"),
+	 *	 @OA\Parameter(ref="#/components/parameters/dateLastModifiedMax"),
+	 *	 @OA\Parameter(ref="#/components/parameters/returnStatistics"),
+	 *	 @OA\Parameter(ref="#/components/parameters/limit"),
+	 *	 @OA\Parameter(ref="#/components/parameters/offset"),
+	 *	 @OA\Response(
+	 *		 response="200",
+	 *		 description="Returns list of occurrences",
+	 *		 @OA\JsonContent()
+	 *	 ),
+	 *	 @OA\Response(
+	 *		 response="400",
+	 *		 description="Error: Bad request. ",
+	 *	 ),
+	 *	 @OA\Response(
+	 *		 response="401",
+	 *		 description="Unauthorized",
+	 *	 ),
+	 * )
+	 */
+	public function showAllProtectedOccurrences(Request $request) {
+
+		if ($this->authenticate($request)) {
+			if($this->isAuthorized('RareSppReadAll')){
+				return $this->showAllOccurrences($request, false);
+			}
+			elseif($request->has('collid')){
+				if($this->isAuthorized('RareSppReader', $request->collid)){
+					return $this->showAllOccurrences($request, false);
+				}
+			}
+		}
+		return response()->json(['error' => 'Unauthorized: Global or collection specific read protect permissions required'], 401);
+
+	}
+
+	/**
 	 * @OA\Get(
 	 *	 path="/api/v2/occurrence/{identifier}",
-	 *	 operationId="/api/v2/occurrence/identifier",
+	 *	 operationId="getOccurrenceIdentifiers",
 	 *	 tags={"Occurrence"},
 	 *	 @OA\Parameter(
 	 *		 name="identifier",
@@ -571,7 +471,7 @@ class OccurrenceController extends Controller {
 	/**
 	 * @OA\Get(
 	 *	 path="/api/v2/occurrence/{identifier}/identification",
-	 *	 operationId="/api/v2/occurrence/identifier/identification",
+	 *	 operationId="getOccurrenceidentifications",
 	 *	 tags={"Occurrence"},
 	 *	 @OA\Parameter(
 	 *		 name="identifier",
@@ -607,7 +507,7 @@ class OccurrenceController extends Controller {
 	/**
 	 * @OA\Get(
 	 *	 path="/api/v2/occurrence/{identifier}/media",
-	 *	 operationId="/api/v2/occurrence/identifier/media",
+	 *	 operationId="getOccurrenceMedia",
 	 *	 tags={"Occurrence"},
 	 *	 @OA\Parameter(
 	 *		 name="identifier",
@@ -641,28 +541,9 @@ class OccurrenceController extends Controller {
 	}
 
 	/**
-	 * Retrieve occurrence model using occid, recordID, or occurrenceID.
-	 *
-	 * @param mixed $id
-	 * @param array $with
-	 * @return Occurrence|null
-	 */
-	private function getOccurrenceModel($id, array $with = []): ?Occurrence {
-		if (!is_numeric($id)){
-			$id = Occurrence::where('recordID', $id)->orWhere('occurrenceID', $id)->value('occid');
-		}
-		if (!$id) return null;
-		return Occurrence::with($with)->find($id);
-	}
-
-	private function getOccurrenceNotFoundResponse(){
-		return response()->json(['status' => false, 'error' => 'Occurrence not found with that ID'], 404);
-	}
-
-	/**
 	 * @OA\Post(
 	 *	 path="/api/v2/occurrence",
-	 *	 operationId="/api/v2/occurrence",
+	 *	 operationId="insertOccurrence",
 	 *	 tags={"Occurrence"},
 	 *	 @OA\Parameter(
 	 *		 name="apiToken",
@@ -843,7 +724,7 @@ class OccurrenceController extends Controller {
 	/**
 	 * @OA\Patch(
 	 *	 path="/api/v2/occurrence/{identifier}",
-	 *	 operationId="/api/v2/occurrence/identifier",
+	 *	 operationId="updateOccurrence",
 	 *	 tags={"Occurrence"},
 	 *	 @OA\Parameter(
 	 *		 name="apiToken",
@@ -1014,7 +895,7 @@ class OccurrenceController extends Controller {
 	/**
 	 * @OA\Delete(
 	 *	 path="/api/v2/occurrence/{identifier}",
-	 *	 operationId="/api/v2/occurrence/identifier",
+	 *	 operationId="deleteOccurrence",
 	 *	 tags={"Occurrence"},
 	 *	 @OA\Parameter(
 	 *		 name="apiToken",
@@ -1068,7 +949,7 @@ class OccurrenceController extends Controller {
 	/**
 	 * @OA\Post(
 	 *	 path="/api/v2/occurrence/skeletal",
-	 *	 operationId="/api/v2/occurrence/skeletal",
+	 *	 operationId="insertOccurrenceSkeletal",
 	 *	 description="If an existing record can be located within target collection based on matching the input identifier, empty (null) target fields will be updated with Skeletal Data.
 	 *		If the target field contains data, it will remain unaltered.
 	 *		If multiple records are returned matching the input identifier, data will be added only to the first record.
@@ -1291,7 +1172,7 @@ class OccurrenceController extends Controller {
 	/**
 	 * @OA\Get(
 	 *	 path="/api/v2/occurrence/{identifier}/reharvest",
-	 *	 operationId="/api/v2/occurrence/identifier/reharvest",
+	 *	 operationId="reharvestOccurrences",
 	 *	 tags={"Occurrence"},
 	 *	 @OA\Parameter(
 	 *		 name="identifier",
@@ -1393,6 +1274,25 @@ class OccurrenceController extends Controller {
 	}
 
 	//Helper functions
+	/**
+	 * Retrieve occurrence model using occid, recordID, or occurrenceID.
+	 *
+	 * @param mixed $id
+	 * @param array $with
+	 * @return Occurrence|null
+	 */
+	private function getOccurrenceModel($id, array $with = []): ?Occurrence {
+		if (!is_numeric($id)){
+			$id = Occurrence::where('recordID', $id)->orWhere('occurrenceID', $id)->value('occid');
+		}
+		if (!$id) return null;
+		return Occurrence::with($with)->find($id);
+	}
+
+	private function getOccurrenceNotFoundResponse(){
+		return response()->json(['status' => false, 'error' => 'Occurrence not found with that ID'], 404);
+	}
+
 	private function isAuthorizedSub(int $collid): bool {
 		if ($this->isAuthorized('SuperAdmin')) return true;
 		elseif($collid){
