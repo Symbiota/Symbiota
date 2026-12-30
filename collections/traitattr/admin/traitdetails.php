@@ -207,8 +207,29 @@ if(!$traitID) header('Location: index.php');
 									</datalist>
 								</div>
 							</div>
+							<div style="padding-top:8px; float:left; display:flex; gap:20px; align-items:center;">
+								<div>
+									<label for="dynamicproperties"><?= $LANG['INPUT_TYPE'] ?>:</label>
+									<select id="dynamicproperties" name="dynamicproperties">
+										<option value="radio" <?= $traitArr['dynamicProperties'] == '[{"controlType":"radio"}]' ? 'selected' : ''; ?> ><?= $LANG['RADIO_BTN'] ?></option>
+										<option value="checkbox" <?= $traitArr['dynamicProperties'] == '[{"controlType":"checkbox"}]' ? 'selected' : ''; ?> ><?= $LANG['CHECKBOX'] ?></option>
+										<option value="select" <?= $traitArr['dynamicProperties'] == '[{"controlType":"select"}]' ? 'selected' : ''; ?> ><?= $LANG['SELECT'] ?></option>
+									</select>
+								</div>
 
-							<div style="padding-top:8px;clear:both;">
+								<div style="display: flex; align-items:center;">
+									<label for="isPublic"><?= $LANG['IS_PUBLIC'] ?>:</label>
+									<input type="hidden" name="isPublic" value="0"/>
+									<input type="checkbox" id="isPublic" name="isPublic" value="1" style="margin:0; margin-left: 8px;" <?= $traitArr['isPublic'] === 1 ? 'checked' : '' ?> />
+								</div>
+
+								<div style="display: flex; align-items:center;">
+									<label for="includeInSearch"><?= $LANG['IN_SEARCH'] ?>:</label>
+									<input type="hidden" name="includeInSearch" value="0"/>
+									<input type="checkbox" id="includeInSearch" name="includeInSearch" value="1" style="margin:0; margin-left: 8px;" <?= $traitArr['includeInSearch'] === 1 ? 'checked' : '' ?> />
+								</div>
+							</div>
+							<div style="padding-top:16px; clear:both;">
 								<label for="refurl"><?= $LANG['REF_URL'] ?></label><br />
 								<input type="text" id="refurl" name="refurl" maxlength="500" style="width:90%;" value="<?= Sanitize::outString($traitArr['refUrl']) ?>" />
 								<?php
@@ -224,23 +245,6 @@ if(!$traitID) header('Location: index.php');
 							<div style="padding-top:8px;">
 								<label for="notes"><?= $LANG['NOTES'] ?></label><br />
 								<input type="text" id="notes" name="notes" maxlength="255" style="width:90%;" value="<?= Sanitize::outString($traitArr['notes']) ?>" />
-							</div>
-							<div style="padding-top:8px;">
-								<label for="isPublic"><?= $LANG['IS_PUBLIC'] ?>:</label>
-								<input type="hidden" name="isPublic" value="0"/>
-								<input type="checkbox" id="isPublic" name="isPublic" value="1" <?= $traitArr['isPublic'] === 1 ? 'checked' : '' ?> />
-
-								<label for="includeInSearch" style="margin-left:20px;"><?= $LANG['IN_SEARCH'] ?>:</label>
-								<input type="hidden" name="includeInSearch" value="0"/>
-								<input type="checkbox" id="includeInSearch" name="includeInSearch" value="1" <?= $traitArr['includeInSearch'] === 1 ? 'checked' : '' ?> />
-							</div>
-							<div style="padding-top:8px;">
-							<label for="dynamicproperties"><?= $LANG['INPUT_TYPE'] ?>:</label>
-								<select id="dynamicproperties" name="dynamicproperties">
-									<option value="radio" <?= $traitArr['dynamicProperties'] == '[{"controlType":"radio"}]' ? 'selected' : ''; ?> ><?= $LANG['RADIO_BTN'] ?></option>
-									<option value="checkbox" <?= $traitArr['dynamicProperties'] == '[{"controlType":"checkbox"}]' ? 'selected' : ''; ?> ><?= $LANG['CHECKBOX'] ?></option>
-									<option value="select" <?= $traitArr['dynamicProperties'] == '[{"controlType":"select"}]' ? 'selected' : ''; ?> ><?= $LANG['SELECT'] ?></option>
-								</select>
 							</div>
 							<div style="width:100%;padding-top:6px;">
 								<div style="float:left;">
