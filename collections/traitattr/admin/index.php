@@ -153,7 +153,7 @@ if($IS_ADMIN || array_key_exists("KeyAdmin",$USER_RIGHTS)){
 						foreach ($groups as $group) {
 							$groupName = $group['projectGroup'];
 
-							echo '<h2>' . (empty($groupName) ? $LANG['NO_GRP_ASSSIGNED'] : Sanitize::outString($groupName)) . '</h2><ul>';
+							echo '<h2>' . (empty($groupName) ? $LANG['NO_GRP_ASSSIGNED'] : Sanitize::outString($groupName)) . '</h2><ul style="padding-inline-start:20px;">';
 
 							foreach ($traitList as $trait) {
 								if (($trait['projectGroup'] ?? '') !== $groupName) {
@@ -162,12 +162,12 @@ if($IS_ADMIN || array_key_exists("KeyAdmin",$USER_RIGHTS)){
 								echo '<li><a href="traitdetails.php?traitid=' . (int)$trait['traitID'] . '">' . Sanitize::outString($trait['traitName']) . '</a>';
 
 								if (!empty($statesByTrait[$trait['traitID']])) {
-									echo '<ul>';
+									echo '<ul style="padding-inline-start:25px; list-style-type: circle; margin: 12px 0px;">';
 									foreach ($statesByTrait[$trait['traitID']] as $state) {
-										echo '<li>' . Sanitize::outString($state['statename']);
+										echo '<li ' . (!empty($dependenciesByState[$state['stateid']]) ? 'style="margin:12px 0px;"' : '') . '>' . Sanitize::outString($state['statename']);
 
 										if (!empty($dependenciesByState[$state['stateid']])) {
-											echo '<ul>';
+											echo '<ul style="padding-inline-start:25px; list-style-type: square; margin: 8px 0px;">';
 											foreach ($dependenciesByState[$state['stateid']] as $dep) {
 												$depTrait = $traitsByID[$dep['traitID']] ?? null;
 												if ($depTrait) {
